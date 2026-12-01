@@ -118,6 +118,21 @@ test("dashboard navigates first, prepares for 1.5 seconds, then checks once and 
     .contains("railwatch-environment-success")).toBe(true);
 });
 
+test("continues from a successful environment check through login to the trip form", async () => {
+  await openApp();
+  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  await advance(1500);
+  expect(screen.queryByRole("button", { name: "填写行程" })).toBeNull();
+  expect(command.mock.calls.some(([name]) => name === "openLogin")).toBe(false);
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "打开 12306 登录页" })); });
+  expect(command.mock.calls.filter(([name]) => name === "openLogin")).toHaveLength(1);
+  command.mockResolvedValueOnce({ ...defaultStatus, environment_ready: true, login_ready: true });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "检查登录" })); });
+  fireEvent.click(screen.getByRole("button", { name: "填写行程" }));
+  expect(railwatchStore.getState().activePage).toBe("行程设置");
+  expect(railwatchStore.getState().pageSection).toBe("trip-basics");
+});
+
 test("leaving during preparation cancels it, and reopening settings keeps the manual check immediate", async () => {
   await openApp();
   fireEvent.click(screen.getByRole("button", { name: "检查环境" }));

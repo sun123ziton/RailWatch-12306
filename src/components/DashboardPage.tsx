@@ -54,7 +54,21 @@ function formatTripDate(date: string) {
 function getWorkflowSteps(
   status: RailWatchStatus,
   hasHits: boolean,
+  tripValid: boolean,
 ): WorkflowStep[] {
+  if (!status.monitoring && !hasHits) {
+    const setup = [
+      { label: "检查环境", description: "准备浏览器", icon: Database, ready: status.environment_ready },
+      { label: "登录 12306", description: "在官网登录", icon: UserRound, ready: status.login_ready },
+      { label: "填写行程", description: "车站和日期", icon: Pencil, ready: tripValid },
+      { label: "查询余票", description: "查看可选车次", icon: Search, ready: status.query_ready },
+      { label: "开启监控", description: "按需开启", icon: Clock3, ready: false },
+    ];
+    const current = setup.findIndex(step => !step.ready);
+    return setup.map((step, index) => ({
+      ...step, state: index < current ? "done" : index === current ? "current" : "pending",
+    }));
+  }
   const steps: WorkflowStep[] = [
     {
       label: "环境",
@@ -231,7 +245,7 @@ export function DashboardPage({ onCheckEnvironment }: { onCheckEnvironment?: () 
   const rehearsal = useRailWatchStore(s => s.rehearsal);
   const rehearsalEnabled = useRailWatchStore(s => s.rehearsalEnabled);
   const action = dashboardAction(status, human, tripValid, rehearsalEnabled && needsRehearsal(config, rehearsal.report, rehearsalExpired(rehearsal.fingerprint, tripFingerprint(config))));
-  const steps = getWorkflowSteps(status, hits.length > 0);
+  const steps = getWorkflowSteps(status, hits.length > 0, tripValid);
   const passengerCount =
     config.passengers.split(/[,，、]/).filter(Boolean).length ||
     config.passenger_count ||
@@ -263,6 +277,42 @@ export function DashboardPage({ onCheckEnvironment }: { onCheckEnvironment?: () 
   };
   return (
     <div className="dashboard" aria-label="RailWatch 仪表盘">
+      <div className={"next-card " + action.tone}>
+        <section className="next-action" aria-label="下一步">
+          <div className="next-action-copy">
+            <span className="eyebrow">
+              {action.tone === "warning" ? "需要你处理" : "下一步"}
+            </span>
+            <h2>{action.title}</h2>
+            <p>{action.description}</p>
+          </div>
+          <Button
+            type="primary"
+            icon={<ArrowRight size={16} />}
+            onClick={() => {
+              if (action.section === "settings-environment") onCheckEnvironment?.();
+              navigate(action.page, action.section);
+            }}
+          >
+            {action.label}
+          </Button>
+        </section>
+        <ol className="workflow-stepper" aria-label="监控流程">
+          {steps.map((step) => (
+            <li
+              key={step.label}
+              className={"workflow-step " + step.state}
+              aria-current={step.state === "current" ? "step" : undefined}
+            >
+              <span className="workflow-dot" aria-hidden="true">
+                {step.state === "done" ? <Check size={10} strokeWidth={3} /> : null}
+              </span>
+              <strong>{step.label}</strong>
+              <small>{step.description}</small>
+            </li>
+          ))}
+        </ol>
+      </div>
       <DepartureBoard
         label="当前行程"
         className="dashboard-board"
@@ -305,42 +355,6 @@ export function DashboardPage({ onCheckEnvironment }: { onCheckEnvironment?: () 
       >
         <TripDateWarning message={dateStatus.warning} />
       </DepartureBoard>
-      <div className={"next-card " + action.tone}>
-        <section className="next-action" aria-label="下一步">
-          <div className="next-action-copy">
-            <span className="eyebrow">
-              {action.tone === "warning" ? "需要你处理" : "下一步"}
-            </span>
-            <h2>{action.title}</h2>
-            <p>{action.description}</p>
-          </div>
-          <Button
-            type="primary"
-            icon={<ArrowRight size={16} />}
-            onClick={() => {
-              if (action.section === "settings-environment") onCheckEnvironment?.();
-              navigate(action.page, action.section);
-            }}
-          >
-            {action.label}
-          </Button>
-        </section>
-        <ol className="workflow-stepper" aria-label="监控流程">
-          {steps.map((step) => (
-            <li
-              key={step.label}
-              className={"workflow-step " + step.state}
-              aria-current={step.state === "current" ? "step" : undefined}
-            >
-              <span className="workflow-dot" aria-hidden="true">
-                {step.state === "done" ? <Check size={10} strokeWidth={3} /> : null}
-              </span>
-              <strong>{step.label}</strong>
-              <small>{step.description}</small>
-            </li>
-          ))}
-        </ol>
-      </div>
       <div className="dashboard-charts">
         <QueryPulseCard status={status} loops={loops} now={now} />
         <RunHistoryCard monitoring={status.monitoring} now={now} />

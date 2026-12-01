@@ -7,6 +7,7 @@ import { useThemePreference } from "./lib/useThemePreference";
 import { finishStartupSplash } from "./lib/startupSplash";
 import { ThemeContext } from "./components/ThemeControl";
 import { AboutPage } from "./components/AboutPage";
+import { hasUnresolvedOrder } from "./lib/dashboardState";
 import { DashboardPage } from "./components/DashboardPage";
 import { EventPanel } from "./components/EventPanel";
 import { MonitorPage } from "./components/MonitorPage";
@@ -693,6 +694,11 @@ function RailWatchAppContent({ appearance }: RailWatchAppContentProps) {
       <EnvironmentProgressDialog
         progress={environmentProgress}
         open={environmentProgressVisible}
+        onOpenLogin={status.environment_ready && !status.login_ready && !status.monitoring && !hasUnresolvedOrder(status.order) && !busy ? () => {
+          setEnvironmentProgressVisible(false);
+          setActivePage("系统设置", "settings-login");
+          void runCommand("openLogin");
+        } : undefined}
         onClose={() => setEnvironmentProgressVisible(false)}
       />
       {exportDialog}

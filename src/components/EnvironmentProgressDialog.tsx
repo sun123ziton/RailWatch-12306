@@ -33,10 +33,11 @@ function nonNegative(value: number | null | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
-export function EnvironmentProgressDialog({ progress, open, onClose }: {
+export function EnvironmentProgressDialog({ progress, open, onClose, onOpenLogin }: {
   progress: EnvironmentProgress | null;
   open: boolean;
   onClose: () => void;
+  onOpenLogin?: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now() / 1000);
   const running = progress?.status === "running";
@@ -81,16 +82,18 @@ export function EnvironmentProgressDialog({ progress, open, onClose }: {
   const description = running ? descriptions[progress.stage]
     : success ? (checking ? "可以继续登录 12306，准备查询余票。" : "现在可以检查运行环境。")
       : "请根据下方原因处理后重试。";
+  const canOpenLogin = checking && success && Boolean(onOpenLogin);
   const Icon = running ? LoaderCircle : success ? Check : CircleAlert;
 
   return <Modal open={open} centered title={title} width={560} closable={false} className="railwatch-dialog environment-progress-dialog"
     onCancel={onClose} mask={{ closable: false }}
     footer={<div className="environment-progress-footer">
       <span className={running ? "environment-progress-footer-note" : undefined}>{running
-        ? <><Info size={14} aria-hidden="true" /><span>下载速度受网络影响，较慢时可用梯子重试。收起后会继续</span></> : success
+        ? <><Info size={14} aria-hidden="true" /><span>可以收起窗口，准备工作会继续。</span></> : success
         ? <><Clock3 size={13} aria-hidden="true" />用时 {duration(elapsed)}</>
         : "关闭后可重新尝试。"}</span>
-      <Button type="primary" autoInsertSpace={false} onClick={onClose}>{running ? "收起" : "关闭"}</Button>
+      <Button type={canOpenLogin ? "default" : "primary"} autoInsertSpace={false} onClick={onClose}>{running ? "收起" : "关闭"}</Button>
+      {canOpenLogin && <Button type="primary" onClick={onOpenLogin}>打开 12306 登录页</Button>}
     </div>}>
     <section className={`environment-progress ${progress.status}`} aria-label="环境准备进度">
       <div className="environment-progress-hero" aria-live="polite" aria-atomic="true">

@@ -97,7 +97,7 @@ export function dashboardAction(
       title: "检查运行环境",
       description: setupWarning
         ? "请先检查运行环境，再打开 12306 登录页面。"
-        : "确认 Chrome、驱动与运行组件可用。",
+        : "点击「检查环境」。首次使用会自动准备浏览器驱动，完成后就可以登录 12306。",
       label: "检查环境",
       page: "系统设置",
       section: "settings-environment",
@@ -108,7 +108,7 @@ export function dashboardAction(
       title: "登录 12306",
       description: setupWarning
         ? status.error_message
-        : "在官方页面完成登录，之后即可查询与下单。",
+        : "打开 12306 官网登录，完成后回到这里点「检查登录」。",
       label: "前往登录",
       page: "系统设置",
       section: "settings-login",
@@ -116,9 +116,9 @@ export function dashboardAction(
     };
   if (!tripValid || !status.query_ready)
     return {
-      title: "完善你的行程",
-      description: "填写路线、日期与乘客，并查询一次余票。",
-      label: "完善行程",
+      title: tripValid ? "查询这趟行程的余票" : "完善你的行程",
+      description: "填好出发站、到达站和乘车日期，点击「查询余票」查看结果。",
+      label: tripValid ? "去查余票" : "填写行程",
       page: "行程设置",
       section: "trip-basics",
       tone: "normal",

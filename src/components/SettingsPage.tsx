@@ -238,6 +238,7 @@ export function SettingsPage({
   const environmentProgress = useRailWatchStore(state => state.environmentProgress);
   const showEnvironmentProgress = useRailWatchStore(state => state.setEnvironmentProgressVisible);
   const environmentReady = useRailWatchStore((state) => state.status.environment_ready);
+  const navigate = useRailWatchStore(state => state.setActivePage);
   const loginReady = useRailWatchStore((state) => state.status.login_ready);
   const [checkingLogin, setCheckingLogin] = useState(false);
   const [loginResult, setLoginResult] = useState<{ ready: boolean; message: string } | null>(null);
@@ -505,6 +506,9 @@ export function SettingsPage({
                 >
                   检查登录
                 </Button>
+                {loginReady && loginOk && environmentReady && !preparingEnvironment && (
+                  <Button type="primary" onClick={() => navigate("行程设置", "trip-basics")}>填写行程</Button>
+                )}
               </div>
             }
           >
@@ -514,12 +518,12 @@ export function SettingsPage({
               className={"login-state " + (loginOk === null ? "" : loginOk ? "health-ok" : "health-warning")}
             >
               {checkingEnvironment
-                ? "正在检查运行环境，首次使用可能需要下载 Chrome 或驱动，请稍候…"
+                ? "正在检查运行环境，首次使用可能需要下载浏览器驱动，请稍候…"
                 : checkingLogin
                   ? "正在检查12306登录状态…"
                   : !environmentReady
                     ? "请先检查运行环境，再打开登录。"
-                    : loginResult?.message || (loginReady ? "登录已验证" : "尚未检查当前登录状态")}
+                    : loginResult?.message || (loginReady ? "登录已验证" : "点「打开登录」，在官网完成登录，再回到这里点「检查登录」。")}
             </p>
           </SettingRow>
         </SettingsSection>

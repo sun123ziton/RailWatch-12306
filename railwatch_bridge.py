@@ -1055,11 +1055,11 @@ class RailWatchBridge:
 
         if driver_major:
             self.log(
-                f"ChromeDriver ({driver_version}) 与已安装 Chrome ({chrome_major}) 大版本不匹配，正在自动下载匹配版本...",
-                "WARN",
+                f"正在为 Chrome {chrome_major} 更新浏览器驱动（ChromeDriver {driver_version}），请稍候。",
+                "INFO",
             )
         else:
-            self.log(f"未找到可用的 ChromeDriver，正在自动下载 Chrome {chrome_major} 对应版本...", "WARN")
+            self.log(f"正在为 Chrome {chrome_major} 下载浏览器驱动（ChromeDriver），请稍候。", "INFO")
         try:
             progress_options = {"progress_callback": progress_callback} if progress_callback else {}
             dest_path = download_and_install_chromedriver(
