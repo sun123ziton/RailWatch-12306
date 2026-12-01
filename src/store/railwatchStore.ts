@@ -379,7 +379,8 @@ export function createRailWatchStore() {
         ["pending_payment", "active", "fulfilled"].includes(status.order.status));
       set({ status, hits: status.hits,
         ...(!status.monitoring && !get().manualQueryPending ? { activeQuery: null } : {}),
-        ...(orderResolved ? { lastHumanAction: null } : {}),
+        ...(orderResolved || (status.login_ready && !status.human_action && get().lastHumanAction?.kind === "login")
+          ? { lastHumanAction: null } : {}),
         ...(changed && !samePrefill ? { monitorLoops: 0, results: [], queryViews: {}, activeQuery: null, queryConfig: { ...get().config, ...status.current_config },
           queryRenumber: null, manualQueryId: null, manualQueryPending: false, manualQueryError: null, lastHumanAction: null,
         } : {}),

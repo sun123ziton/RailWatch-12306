@@ -11,6 +11,13 @@ from railwatch_state import (
 
 
 class RailWatchStateTests(unittest.TestCase):
+    def test_rechecking_login_resolves_only_the_login_notice(self):
+        login = RailWatchState(human_action={"kind": "login", "message": "请登录"})
+        self.assertEqual(login.with_login_verified(False).human_action, login.human_action)
+        self.assertFalse(login.with_login_verified(True).human_action)
+        order = RailWatchState(human_action={"title": "请核对订单"})
+        self.assertEqual(order.with_login_verified(True).human_action, order.human_action)
+
     def test_brand_and_information_architecture_are_productized(self):
         self.assertEqual(APP_DISPLAY_NAME, "RailWatch 12306")
         self.assertEqual(APP_SLUG, "railwatch-12306")

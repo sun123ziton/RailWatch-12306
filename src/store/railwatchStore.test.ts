@@ -2,6 +2,16 @@ import { describe, expect, test } from "vitest";
 import { createRailWatchStore } from "./railwatchStore";
 
 describe("railwatchStore", () => {
+  test("verified login clears a previous login notice and keeps unrelated notices", () => {
+    const store = createRailWatchStore();
+    const verified = { ...store.getState().status, login_ready: true, human_action: null };
+    for (const action of [{ kind: "login" as const, title: "需要检查登录", message: "请登录" },
+      { title: "核对订单", message: "请确认" }]) {
+      store.getState().applyHumanAction(action);
+      store.getState().applyState(verified);
+      expect(store.getState().lastHumanAction).toEqual(action.kind ? null : action);
+    }
+  });
   test("matched order clears an old verification prompt while uncertain orders retain it", () => {
     const store = createRailWatchStore();
     store.getState().applyHumanAction({ title: "需要人工操作", message: "存在未识别的订单提示" });

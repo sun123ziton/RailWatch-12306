@@ -645,6 +645,14 @@ describe("TripSetupPage", () => {
     render(<TripSetupPage busy={null} confirm={async () => false} runCommand={vi.fn(async () => undefined)} />);
     expect(screen.getByText(/请选择明确席别/)).toBeTruthy();
     expect(screen.getByText("自动化配置待完善")).toBeTruthy();
+    const seats = within(screen.getByRole("group", { name: "席别" }));
+    expect(seats.queryByRole("button", { name: "不限" })).toBeNull();
+    expect(screen.getByText("请选择席别")).toBeTruthy();
+    act(() => railwatchStore.getState().setConfig({ auto_submit: false, auto_alternate: true, seat_keyword: "二等座，不限" }));
+    expect(seats.queryByRole("button", { name: "不限" })).toBeNull();
+    expect(screen.getByText("请选择席别")).toBeTruthy();
+    act(() => railwatchStore.getState().setConfig({ auto_alternate: false }));
+    expect(seats.getByRole("button", { name: "不限" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   test("priority applies a complete preset, persists on remount, and leaves trip choices intact", async () => {

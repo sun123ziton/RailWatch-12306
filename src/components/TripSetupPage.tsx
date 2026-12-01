@@ -303,14 +303,10 @@ export function TripSetupPage({
     () => parsePassengers(config.passengers),
     [config.passengers],
   );
+  const needsSpecificSeat = config.auto_submit || config.auto_alternate;
   const selectedSeats = useMemo(() => {
-    if (!config.seat_keyword.trim()) {
-      return ["不限"];
-    }
-    return config.seat_keyword
-      .split(/[,，、]/)
-      .map((seat) => seat.trim())
-      .filter(Boolean);
+    const seats = config.seat_keyword.split(/[,，、;；\s]+/).filter(Boolean);
+    return seats.includes("不限") ? [] : seats;
   }, [config.seat_keyword]);
   const selectedTrains = useMemo(() => trainCodes(config.train_code), [config.train_code]);
   const currentFavorite = choices.favorites.find(item => item.from_station === config.from_station_cn.trim() &&
@@ -349,11 +345,6 @@ export function TripSetupPage({
   const toggleSeat = (seat: string) => {
     if (seat === "不限") {
       update({ seat_keyword: "" });
-      return;
-    }
-
-    if (selectedSeats.includes("不限")) {
-      update({ seat_keyword: seat });
       return;
     }
 
@@ -633,11 +624,14 @@ export function TripSetupPage({
                     <span className="trip-field-label-with-help">席别
                       <Hint text="可多选，按选择顺序优先。标记「仅提醒」的席别只查询和通知，由你在官网购买；卧铺铺位由官网分配。" /></span>
                     <small className="trip-subsection-meta">
-                      {selectedSeats.includes("不限") ? "不限席别" : `已选 ${selectedSeats.length} 项`}
+                      {selectedSeats.length ? `已选 ${selectedSeats.length} 项` : needsSpecificSeat ? "请选择席别" : "不限席别"}
                     </small>
                   </div>
                   <div aria-label="席别" className="chip-group" role="group">
-                    {[{ name: "不限", query: true, regular: true, alternate: true }, ...seatCapabilities.filter(seat => seat.query)].map((capability) => {
+                    {!needsSpecificSeat && <button type="button" aria-pressed={!selectedSeats.length}
+                      className={selectedSeats.length ? "chip-option" : "chip-option active"}
+                      onClick={() => toggleSeat("不限")}>不限</button>}
+                    {seatCapabilities.filter(seat => seat.query).map((capability) => {
                       const seat = capability.name;
                       const limit = !capability.regular && !capability.alternate ? "仅提醒"
                         : !capability.alternate ? "不可候补" : !capability.regular ? "仅候补" : "";

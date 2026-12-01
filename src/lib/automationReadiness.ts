@@ -18,7 +18,7 @@ export function automationConfigIssue(
   if (config.auto_alternate && names.length > 19) return "候补单最多支持19名乘车人。";
   const seats = config.seat_keyword.split(/[,，、;；\s]+/).filter(Boolean);
   if (!seats.length || seats.includes("不限")) {
-    return "已启用自动化，请选择明确席别，不能使用“不限”；仅监控余票可关闭自动提交和自动候补。";
+    return "已启用自动交易，请选择明确席别，例如二等座。";
   }
   if (capabilities) {
     for (const name of seats) {

@@ -2708,7 +2708,9 @@ class RailWatchBridge:
         if result == "expired" or self._keep_alive_unknown_count >= 3:
             self.state = replace(self.state, login_ready=False)
             if result != previous or self._keep_alive_unknown_count == 3:
-                self._handle_human_action({"title":"需要检查登录", "message":"12306 登录态已失效，请重新登录后手动启动。" if result == "expired" else "连续三次无法确认登录状态，请检查浏览器和网络后手动启动。"})
+                message = ("请在工具打开的 12306 窗口登录，回到设置点击「检查登录」，再手动启动监控。"
+                           if result == "expired" else "连续三次无法确认登录状态，请检查浏览器和网络后手动启动。")
+                self._handle_human_action({"kind": "login", "title": "需要检查登录", "message": message})
         elif result == "ok":
             self.state = replace(self.state, login_ready=True)
             with self._driver_call_lock:
@@ -3060,22 +3062,15 @@ $targets.Count
         status = f"{title}：{message}" if message else title
         action = {"title": title, "message": message, "train_code": str(payload.get("train_code", "")),
                   "priority": "urgent", "event_id": f"verification:{self._task.run_id if self._task else 'idle'}:{title}:{message}"}
+        if payload.get("kind") == "login":
+            action["kind"] = "login"
         self.state = replace(self.state, human_action=action)
         if self._task and stop_task:
             self._task.cancel.set()
             self._transition(self._task, "human_action", message=status)
         self.log(f"{title}: {message}", "WARN")
         push_message = f"{message}\n{VERIFICATION_PUSH_HINT}" if message else VERIFICATION_PUSH_HINT
-        self.emit(
-            "humanAction",
-            {
-                "title": title,
-                "message": message,
-                "train_code": str(payload.get("train_code", "")),
-                "priority": "urgent",
-                "event_id": f"verification:{self._task.run_id if self._task else 'idle'}:{title}:{message}",
-            },
-        )
+        self.emit("humanAction", action)
         # The push reaches a phone; verification can only be finished on the computer.
         self._notify_async(title, push_message)
         # 非错误的警示状态，让界面在停止后仍显示「需要人工核验」，而不是普通的「监控已停止」

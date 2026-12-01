@@ -98,6 +98,7 @@ class RailWatchState:
     def with_login_verified(self, ready: bool, message: str = "") -> "RailWatchState":
         return replace(
             self,
+            human_action={} if ready and self.human_action.get("kind") == "login" else self.human_action,
             phase=AppPhase.LOGIN if ready else AppPhase.ERROR,
             login_ready=ready,
             risk_level="notice" if ready else "warning",

@@ -443,6 +443,7 @@ export type NotifyPayload = {
 };
 
 export type HumanActionPayload = {
+  kind?: "login";
   event_id?: string;
   run_id?: string;
   title: string;

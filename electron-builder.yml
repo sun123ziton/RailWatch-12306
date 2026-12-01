@@ -25,6 +25,8 @@ win:
     - nsis
   artifactName: "RailWatch-12306-${version}-${arch}.${ext}"
 nsis:
+  createDesktopShortcut: true
+  shortcutName: "12306 智能抢票"
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
