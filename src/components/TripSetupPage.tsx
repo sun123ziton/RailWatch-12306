@@ -9,7 +9,12 @@ import {
   BarChart3,
   Building2,
   CalendarDays,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardCheck,
   FolderOpen,
+  Play,
   Plus,
   RefreshCw,
   Save,
@@ -255,6 +260,11 @@ export function TripSetupPage({
   const formatSavedAt = (at: number | null) => at === null ? "未知" : new Intl.DateTimeFormat("zh-CN", {
     timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
   }).format(new Date(at * 1000));
+  const saveStatus = !tripInitialized ? "正在加载已保存行程"
+    : configSaveError ? "保存失败"
+      : draftError ? "草稿保存失败"
+        : formalDirty ? draftSaveState === "saving" ? "正在自动保存…" : "有未保存的修改"
+          : "已保存";
   const priority = queryPriority(config);
   const requestMode = getRequestMode(config);
   const preview = delayPreview(config);
@@ -266,6 +276,7 @@ export function TripSetupPage({
   const [choices, setChoices] = useState<TripChoices>({ recent_routes: [], favorites: [] });
   const [trainNotice, setTrainNotice] = useState("");
   const [stationRevision, setStationRevision] = useState(0);
+  const [step, setStep] = useState(1);
   const tripBundleImporting = useRailWatchStore(state => state.tripBundleImporting);
   const tripPresetsVersion = useRailWatchStore(state => state.tripPresetsVersion);
 
@@ -303,11 +314,39 @@ export function TripSetupPage({
     () => parsePassengers(config.passengers),
     [config.passengers],
   );
-  const needsSpecificSeat = config.auto_submit || config.auto_alternate;
   const selectedSeats = useMemo(() => {
     const seats = config.seat_keyword.split(/[,，、;；\s]+/).filter(Boolean);
     return seats.includes("不限") ? [] : seats;
   }, [config.seat_keyword]);
+  const needsSpecificSeat = config.auto_submit || config.auto_alternate;
+  const steps = [
+    { id: 1, title: "去哪儿", description: "路线与日期" },
+    { id: 2, title: "怎么坐", description: "车次、席别与乘客" },
+    { id: 3, title: "何时抢", description: "自动化与查询节奏" },
+    { id: 4, title: "核对开始", description: "确认配置并启动" },
+  ] as const;
+  const stepIssue = step === 1
+    ? !config.from_station_cn.trim() || !config.to_station_cn.trim()
+      ? "请填写出发站和到达站"
+      : config.from_station_cn.trim() === config.to_station_cn.trim()
+        ? "出发站和到达站不能相同"
+        : !rangeStatus.valid.length
+          ? "请选择有效的出发日期"
+          : ""
+    : step === 2 && needsSpecificSeat && !selectedSeats.length
+      ? "开启自动交易前，请至少选择一个明确席别"
+      : step === 3 && automationIssue
+        ? automationIssue
+        : "";
+  const goToStep = (next: number) => {
+    if (next > step && stepIssue) return;
+    setStep(Math.min(4, Math.max(1, next)));
+  };
+  const startMonitoring = async () => {
+    if (!tripInitialized || queryBlock || automationIssue || !rangeStatus.valid.length) return;
+    const snapshot = structuredClone(config);
+    await runCommand("startMonitor", { config: snapshot, expected_dates: [...rangeStatus.valid] }, "监控已启动");
+  };
   const selectedTrains = useMemo(() => trainCodes(config.train_code), [config.train_code]);
   const currentFavorite = choices.favorites.find(item => item.from_station === config.from_station_cn.trim() &&
     item.to_station === config.to_station_cn.trim());
@@ -446,14 +485,12 @@ export function TripSetupPage({
 
   return (
     <div className="trip-setup-workspace">
-      <section className="trip-setup-card">
+      <section className="trip-setup-card" data-step={step}>
         <header className="trip-setup-head">
           <div className="trip-save-status" role="status">
-            <i className={"lamp " + (formalDirty ? "wait" : "go")} aria-hidden="true" />
-            <strong>{formalDirty ? "有未保存的修改" : "已保存"}</strong>
-            {savedAt !== null ? <span className="mono">{formatSavedAt(savedAt)}</span> : null}
-            {formalDirty && draftSaveState === "saving" ? <span>草稿保存中…</span> : null}
-            {formalDirty && draftSaveState === "saved" ? <span>草稿已自动保存</span> : null}
+            <i className={"lamp " + (formalDirty || configSaveError || draftError ? "wait" : "go")} aria-hidden="true" />
+            <strong>{saveStatus}</strong>
+            {!formalDirty && savedAt !== null ? <span className="mono">{formatSavedAt(savedAt)}</span> : null}
             {monitoring ? <span>修改将在下次运行生效</span> : null}
             {!tripInitialized ? <span role="alert">已保存的行程尚未加载，加载完成前暂不可编辑。</span> : null}
             {configSaveError ? <span role="alert">保存失败：{configSaveError}</span> : null}
@@ -480,6 +517,19 @@ export function TripSetupPage({
         </div> : null}
         {draftRead.status === "invalid" ? <div className="trip-draft-recovery" role="alert">{draftRead.warning}</div> : null}
 
+        <nav className="trip-wizard-steps" aria-label="行程配置步骤">
+          {steps.map(item => <button
+            aria-current={step === item.id ? "step" : undefined}
+            className={`trip-wizard-step${step === item.id ? " active" : ""}${step > item.id ? " complete" : ""}`}
+            key={item.id}
+            onClick={() => goToStep(item.id)}
+            type="button"
+          >
+            <span className="trip-wizard-step-number">{step > item.id ? <Check size={14} /> : item.id}</span>
+            <span><strong>{item.title}</strong><small>{item.description}</small></span>
+          </button>)}
+        </nav>
+
         {/* Edits made before the saved trip loads would be based on defaults
             (e.g. adding a passenger would drop the saved ones), so wait for it. */}
         <ConfigProvider componentDisabled={!tripInitialized}>
@@ -500,7 +550,7 @@ export function TripSetupPage({
             </header>
             <div className="trip-basics-body">
               {automationIssue ? <Alert type="warning" showIcon message="自动化配置待完善" description={automationIssue} /> : null}
-              <div className="trip-route-hero">
+              <div className="trip-route-hero wizard-pane wizard-pane-1">
                 <div className="trip-form-row trip-form-row--stations">
                   <StationField key={`from-${stationRevision}`} label="出发站" value={config.from_station_cn} runCommand={runCommand}
                     onChange={value => setRoute(value, config.to_station_cn)} />
@@ -532,7 +582,7 @@ export function TripSetupPage({
                 ) : null}
               </div>
 
-              <div className="trip-schedule-grid">
+              <div className="trip-schedule-grid wizard-pane wizard-pane-1">
                 <label className="trip-field">
                   <span>出发日期</span>
                   <span className="trip-input-shell">
@@ -569,39 +619,6 @@ export function TripSetupPage({
                 {dateRange === "自定义" &&
                   <CustomTripDates config={config} onChange={custom_dates => update({ custom_dates })} />}
                 <div className="trip-field">
-                  <span className="trip-field-label-with-help">车次
-                    <Hint text="可填写多个车次，按顺序优先。留空则查询本路线全部车次，可在查询结果中勾选加入。" /></span>
-                  <span className="trip-input-with-action">
-                    <span className="trip-input-shell">
-                      <TrainFront size={15} />
-                      <Input
-                        aria-label="车次"
-                        bordered={false}
-                        placeholder="如：G1, G2, D3 或留空"
-                        value={config.train_code}
-                        onChange={(event) =>
-                          update({ train_code: event.target.value.toUpperCase() })
-                        }
-                      />
-                    </span>
-                    <Button className="trip-inline-button" icon={<Star size={14} />} onClick={() => void saveFavorites()} type="default">
-                      收藏
-                    </Button>
-                  </span>
-                  {currentFavorite?.trains.length ? <span className="trip-route-choices">
-                    <span>收藏</span><button type="button" onClick={() => update({ train_code: currentFavorite.trains.join(", ") })}>
-                      应用 {currentFavorite.trains.join("、")}
-                    </button>
-                  </span> : null}
-                  {selectedTrains.length > 1 ? <span className="trip-train-order" aria-label="车次优先顺序">
-                    {selectedTrains.map((code, index) => <span key={code}>
-                      <em>{index + 1}</em>{code}
-                      <button type="button" aria-label={`上移 ${code}`} disabled={index === 0} onClick={() => moveTrain(index, -1)}>↑</button>
-                      <button type="button" aria-label={`下移 ${code}`} disabled={index === selectedTrains.length - 1} onClick={() => moveTrain(index, 1)}>↓</button>
-                    </span>)}
-                  </span> : null}
-                </div>
-                <div className="trip-field">
                   <span className="trip-field-label-with-help">多日期策略
                     <Hint label="多日期策略" text={dateStrategySummary(config)} /></span>
                   <Select aria-label="多日期策略" className="trip-select" value={dateStrategy(config)}
@@ -618,7 +635,36 @@ export function TripSetupPage({
                 </div>
               </div>
 
-              <div className="trip-subsection">
+              <div className="trip-subsection wizard-pane wizard-pane-2 trip-train-section">
+                <div className="trip-field">
+                  <div className="trip-subsection-head">
+                    <span className="trip-field-label-with-help">车次
+                      <Hint text="可填写多个车次，按顺序优先。留空则查询本路线全部车次，可在查询结果中勾选加入。" /></span>
+                    <Button size="small" className="trip-inline-button" icon={<Star size={14} />} onClick={() => void saveFavorites()} type="default">收藏</Button>
+                  </div>
+                  <span className="trip-input-with-action">
+                    <span className="trip-input-shell">
+                      <TrainFront size={15} />
+                      <Input aria-label="车次" bordered={false} placeholder="如：G1, G2, D3 或留空"
+                        value={config.train_code} onChange={event => update({ train_code: event.target.value.toUpperCase() })} />
+                    </span>
+                  </span>
+                  {currentFavorite?.trains.length ? <span className="trip-route-choices">
+                    <span>收藏</span><button type="button" onClick={() => update({ train_code: currentFavorite.trains.join(", ") })}>
+                      应用 {currentFavorite.trains.join("、")}
+                    </button>
+                  </span> : null}
+                  {selectedTrains.length > 1 ? <span className="trip-train-order" aria-label="车次优先顺序">
+                    {selectedTrains.map((code, index) => <span key={code}>
+                      <em>{index + 1}</em>{code}
+                      <button type="button" aria-label={`上移 ${code}`} disabled={index === 0} onClick={() => moveTrain(index, -1)}>↑</button>
+                      <button type="button" aria-label={`下移 ${code}`} disabled={index === selectedTrains.length - 1} onClick={() => moveTrain(index, 1)}>↓</button>
+                    </span>)}
+                  </span> : null}
+                </div>
+              </div>
+
+              <div className="trip-subsection wizard-pane wizard-pane-2">
                 <div className="trip-field">
                   <div className="trip-subsection-head">
                     <span className="trip-field-label-with-help">席别
@@ -667,7 +713,7 @@ export function TripSetupPage({
                 </div>
               </div>
 
-              <div className="trip-subsection">
+              <div className="trip-subsection wizard-pane wizard-pane-2">
                 <div className="trip-field">
                   <div className="trip-subsection-head">
                     <span className="trip-field-label-with-help">乘客
@@ -728,7 +774,7 @@ export function TripSetupPage({
             </div>
           </section>
 
-          <div className="trip-strategy-sections">
+          <div className="trip-strategy-sections wizard-pane wizard-pane-3">
             <AutomationSection config={config} update={update} runCommand={runCommand} confirm={confirm}
               busy={busy} />
             <TimerSettings config={config} update={update} windowDays={windowDays} />
@@ -845,6 +891,20 @@ export function TripSetupPage({
               </div>
             </PreferenceSection>
           </div>
+          <section className="trip-review wizard-pane wizard-pane-4" aria-labelledby="trip-review-title">
+            <div className="trip-review-heading">
+              <span className="section-icon-badge is-primary"><ClipboardCheck size={18} /></span>
+              <div><h2 id="trip-review-title">核对这次行程</h2><p>确认无误后，可先查询余票，或直接开始监控。</p></div>
+            </div>
+            <div className="trip-review-grid">
+              <article><span>路线</span><strong>{config.from_station_cn || "未填写"} → {config.to_station_cn || "未填写"}</strong><small>{config.date || "未选择日期"}{dateRange !== "单日" ? ` · ${dateRange}` : ""}</small></article>
+              <article><span>车次与席别</span><strong>{selectedTrains.length ? selectedTrains.join("、") : "全部车次"}</strong><small>{selectedSeats.length ? selectedSeats.join("、") : "不限席别"}</small></article>
+              <article><span>乘车人</span><strong>{passengerNames.length ? passengerNames.join("、") : "未添加乘车人"}</strong><small>{passengerNames.length ? `${passengerNames.length} 位` : "仅查询时可不填"}</small></article>
+              <article><span>自动化</span><strong>{[config.auto_submit ? "有票自动提交" : "", config.auto_alternate ? "无票自动候补" : ""].filter(Boolean).join(" → ") || "仅查询与提醒"}</strong><small>{config.timer_enabled ? "定时开始" : "立即开始"} · 每 {config.interval} 秒查询</small></article>
+            </div>
+            {automationIssue ? <Alert type="warning" showIcon message="还不能开始监控" description={automationIssue} /> : null}
+            {queryBlock ? <Alert type="info" showIcon message={queryBlock} /> : null}
+          </section>
         </fieldset>
         </ConfigProvider>
         <footer className="trip-setup-footer">
@@ -857,27 +917,43 @@ export function TripSetupPage({
               <i>·</i>
               <span>{passengerNames.length ? `${passengerNames.length} 位乘车人` : "未添加乘车人"}</span>
             </div>}
-          <Button
-            icon={<Save size={15} />}
-            loading={busy === "saveConfig"}
-            disabled={!tripInitialized}
-            onClick={() => void saveConfig()}
-          >
-            保存配置
-          </Button>
-          <Button loading={busy === "analyzeQuery"} disabled={!!queryBlock}
-            onClick={() => void runCommand("analyzeQuery", { config: { ...config, train_code: "" } })}>
-            查询全部车次
-          </Button>
-          <Button
-            type="primary"
-            icon={<BarChart3 size={15} />}
-            loading={busy === "analyzeQuery"}
-            disabled={!!queryBlock}
-            onClick={() => void runCommand("analyzeQuery", { config })}
-          >
-            查询余票
-          </Button>
+          {stepIssue ? <small className="trip-wizard-issue" role="status">{stepIssue}</small> : null}
+          <div className="trip-footer-actions">
+            {step > 1 ? <Button icon={<ChevronLeft size={15} />} onClick={() => goToStep(step - 1)}>上一步</Button> : null}
+            <Button
+              icon={<Save size={15} />}
+              loading={busy === "saveConfig"}
+              disabled={!tripInitialized}
+              onClick={() => void saveConfig()}
+            >
+              保存配置
+            </Button>
+            {step < 4 ? <Button type="primary" icon={<ChevronRight size={15} />} disabled={!!stepIssue}
+              onClick={() => goToStep(step + 1)}>下一步</Button> : null}
+            <Button className="trip-step-4-action" loading={busy === "analyzeQuery"} disabled={!!queryBlock}
+              onClick={() => void runCommand("analyzeQuery", { config: { ...config, train_code: "" } })}>
+              查询全部车次
+            </Button>
+            <Button
+              className="trip-step-4-action"
+              icon={<BarChart3 size={15} />}
+              loading={busy === "analyzeQuery"}
+              disabled={!!queryBlock}
+              onClick={() => void runCommand("analyzeQuery", { config })}
+            >
+              查询余票
+            </Button>
+            <Button
+              className="trip-step-4-action"
+              type="primary"
+              icon={<Play size={15} />}
+              loading={busy === "startMonitor"}
+              disabled={!!queryBlock || !!automationIssue || !rangeStatus.valid.length || monitoring}
+              onClick={() => void startMonitoring()}
+            >
+              开始监控
+            </Button>
+          </div>
         </footer>
       </section>
     </div>

@@ -509,6 +509,28 @@ test("discards a late saveTripPreset response from before a backup import even a
 describe("TripSetupPage", () => {
   beforeEach(resetStore);
 
+  test("walks through four steps and starts monitoring from the review step", async () => {
+    const user = userEvent.setup();
+    const runCommand = vi.fn(async () => undefined) as CommandRunner;
+    railwatchStore.setState({ config: { ...defaultConfig, date: isoDaysFromToday(3) } });
+    const view = render(<TripSetupPage busy={null} confirm={async () => true} runCommand={runCommand} />);
+    const card = document.querySelector<HTMLElement>(".trip-setup-card")!;
+    expect(card.dataset.step).toBe("1");
+    await user.click(screen.getByRole("button", { name: /下一步/ }));
+    expect(card.dataset.step).toBe("2");
+    await user.click(screen.getByRole("button", { name: /下一步/ }));
+    expect(card.dataset.step).toBe("3");
+    await user.click(screen.getByRole("button", { name: /下一步/ }));
+    expect(card.dataset.step).toBe("4");
+    expect(screen.getByRole("heading", { name: "核对这次行程" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "开始监控" }));
+    expect(runCommand).toHaveBeenCalledWith("startMonitor", {
+      config: expect.objectContaining({ date: isoDaysFromToday(3) }),
+      expected_dates: [isoDaysFromToday(3)],
+    }, "监控已启动");
+    view.unmount();
+  });
+
   test("waitlist activation opens configuration and only the waitlist exposes its button", async () => {
     const user = userEvent.setup();
     const confirm = vi.fn(async () => false);
@@ -643,8 +665,8 @@ describe("TripSetupPage", () => {
     railwatchStore.setState({ config: { ...defaultConfig, auto_submit: true,
       train_code: "G9", passengers: "测试乘客", seat_keyword: "" } });
     render(<TripSetupPage busy={null} confirm={async () => false} runCommand={vi.fn(async () => undefined)} />);
-    expect(screen.getByText(/请选择明确席别/)).toBeTruthy();
-    expect(screen.getByText("自动化配置待完善")).toBeTruthy();
+    expect(screen.getAllByText(/请选择明确席别/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("自动化配置待完善").length).toBeGreaterThan(0);
     const seats = within(screen.getByRole("group", { name: "席别" }));
     expect(seats.queryByRole("button", { name: "不限" })).toBeNull();
     expect(screen.getByText("请选择席别")).toBeTruthy();
@@ -823,7 +845,7 @@ describe("TripSetupPage", () => {
     }
     expect(runCommand).not.toHaveBeenCalledWith("analyzeQuery", expect.anything());
     expect(runCommand).not.toHaveBeenCalledWith("readPassengers");
-    expect(screen.getByText("有待支付或待核对的订单，受控浏览器需留给订单页，请先处理订单再查询。")).toBeTruthy();
+    expect(screen.getAllByText("有待支付或待核对的订单，受控浏览器需留给订单页，请先处理订单再查询。").length).toBeGreaterThan(0);
     expect(screen.getByText("有待支付或待核对的订单，受控浏览器需留给订单页，请先处理订单再读取乘客。")).toBeTruthy();
   });
 
@@ -862,7 +884,7 @@ describe("TripSetupPage", () => {
     expect(screen.getByRole("group", { name: "优先级" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "保存配置" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "查询余票" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "开始监控" })).toBeNull();
+    expect(screen.getByRole("button", { name: "开始监控" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /高级选项/ })).toBeNull();
     expect(screen.queryByRole("list", { name: "监控流程" })).toBeNull();
     expect(screen.queryByText("高级选项")).toBeNull();
