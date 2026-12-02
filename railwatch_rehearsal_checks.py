@@ -255,8 +255,8 @@ def make_checks(bridge, config):
             return result("fail", "受控浏览器未打开，请先登录", fix=fix("系统设置", "settings-login", "打开登录页"))
         chrome = detect_chrome_version() if detect_chrome_version else None
         driver = detect_chromedriver_version(bridge.chromedriver_path) if detect_chromedriver_version else None
-        mismatch = chrome and driver and str(chrome).split('.')[0] != str(driver).split('.')[0]
-        return result("warn" if mismatch else "pass", "浏览器与驱动大版本不一致" if mismatch else "受控浏览器可用",
+        mismatch = chrome and driver and str(chrome).split('.')[:3] != str(driver).split('.')[:3]
+        return result("warn" if mismatch else "pass", "Edge 与驱动版本不一致" if mismatch else "受控浏览器可用",
                       fix=fix("系统设置", "settings-environment", "检查环境"))
     def login(report, cancel, _):
         # Reuse the passenger navigation, then only one checkUser request.

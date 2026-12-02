@@ -64,18 +64,18 @@ export function EnvironmentProgressDialog({ progress, open, onClose, onOpenLogin
   const eta = speed !== null && total !== null && nonNegative(progress.eta_seconds) ? progress.eta_seconds : null;
   const checking = progress.operation === "checkEnvironment";
   const success = progress.status === "success";
-  const title = checking ? "环境检查" : "下载 ChromeDriver";
+  const title = checking ? "环境检查" : "下载 EdgeDriver";
   const heading = running ? (readingVersions ? "正在读取版本信息" : stageLabels[progress.stage])
     : success ? (checking ? "环境已就绪" : "驱动已安装") : (checking ? "环境检查未完成" : "驱动下载未完成");
   const descriptions: Record<EnvironmentProgress["stage"], string> = {
-    checking: "核对运行组件、Chrome 与驱动版本。",
-    resolving: "查找与本机 Chrome 匹配的驱动。",
+    checking: "核对运行组件、Edge 与驱动版本。",
+    resolving: "查找与本机 Edge 匹配的驱动。",
     connecting: "连接成功后将自动开始下载。",
     downloading: checking ? "下载完成后，将自动安装并验证浏览器。" : "下载完成后，将自动解压并安装。",
     extracting: "文件已下载完成，正在准备安装。",
     installing: "校验驱动版本并安装到本机。",
     retrying: progress.message,
-    verifying: "确认 Chrome 能正常启动，并与驱动连接。",
+    verifying: "确认 Edge 能正常启动，并与驱动连接。",
     complete: "正在确认准备结果。",
     error: progress.message,
   };
@@ -106,7 +106,7 @@ export function EnvironmentProgressDialog({ progress, open, onClose, onOpenLogin
           <strong>{percent === null ? <>{bytes(downloaded)}<small>已{transferVerb}</small></> : <>{percent}<small>%</small></>}</strong>
         </div>
         <div className={`environment-download-track${percent === null ? " indeterminate" : ""}`}
-          role="progressbar" aria-label={readingVersions ? "版本信息读取进度" : "ChromeDriver 下载进度"} aria-valuemin={0} aria-valuemax={100}
+          role="progressbar" aria-label={readingVersions ? "版本信息读取进度" : "EdgeDriver 下载进度"} aria-valuemin={0} aria-valuemax={100}
           aria-valuenow={percent ?? undefined} aria-valuetext={percent === null ? `已${transferVerb} ${bytes(downloaded)}，总大小未知` : `${percent}%`}>
           <span style={percent === null ? undefined : { width: `${percent}%` }} />
         </div>

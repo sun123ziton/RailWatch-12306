@@ -1,17 +1,19 @@
+> 本仓库是 [shyrel666/RailWatch-12306](https://github.com/shyrel666/RailWatch-12306) 的 Edge 改版，保留原作者许可。已验证 Windows 上的 Edge 环境检查和 12306 登录页打开。首次使用 Edge 需重新登录。当前仓库尚未发布新版安装包，源码启动见 CONTRIBUTING.md；构建后可双击「创建桌面快捷方式.cmd」生成桌面入口。
+
 <div align="center">
   <img src="assets/images/icon.png" alt="RailWatch 12306 Logo" width="96" height="96">
   <h1>RailWatch 12306</h1>
   <p><strong>本地运行的 12306 购票助手</strong></p>
   <p>准点起售 · 自动提交 · 自动候补 · 订单跟踪</p>
   <p>
-    <a href="https://github.com/shyrel666/RailWatch-12306/releases/latest"><img src="https://img.shields.io/github/v/release/shyrel666/RailWatch-12306?style=flat-square&label=release&color=4c6ef5" alt="Latest release"></a>
-    <a href="https://github.com/shyrel666/RailWatch-12306/releases"><img src="https://img.shields.io/github/downloads/shyrel666/RailWatch-12306/total?style=flat-square&color=2f9e44" alt="Downloads"></a>
+    <a href="https://github.com/sun123ziton/RailWatch-12306/releases/latest"><img src="https://img.shields.io/github/v/release/sun123ziton/RailWatch-12306?style=flat-square&label=release&color=4c6ef5" alt="Latest release"></a>
+    <a href="https://github.com/sun123ziton/RailWatch-12306/releases"><img src="https://img.shields.io/github/downloads/sun123ziton/RailWatch-12306/total?style=flat-square&color=2f9e44" alt="Downloads"></a>
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-495057?style=flat-square" alt="Platform: Windows | macOS">
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/shyrel666/RailWatch-12306?style=flat-square&color=868e96" alt="License"></a>
-    <a href="https://github.com/shyrel666/RailWatch-12306/stargazers"><img src="https://img.shields.io/github/stars/shyrel666/RailWatch-12306?style=flat-square&color=f59f00" alt="GitHub stars"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/sun123ziton/RailWatch-12306?style=flat-square&color=868e96" alt="License"></a>
+    <a href="https://github.com/sun123ziton/RailWatch-12306/stargazers"><img src="https://img.shields.io/github/stars/sun123ziton/RailWatch-12306?style=flat-square&color=f59f00" alt="GitHub stars"></a>
   </p>
   <p>
-    <a href="https://github.com/shyrel666/RailWatch-12306/releases/latest"><strong>下载最新版</strong></a> ·
+    <a href="https://github.com/sun123ziton/RailWatch-12306/releases/latest"><strong>下载最新版</strong></a> ·
     <a href="#quick-start">三步开始</a> ·
     <a href="#screenshots">界面预览</a> ·
     <a href="#faq">常见问题</a> ·
@@ -98,7 +100,7 @@
 
 ## 下载安装
 
-前往 [Releases](https://github.com/shyrel666/RailWatch-12306/releases/latest) 下载安装包。安装包已内置运行环境，只需额外安装 **Google Chrome**。
+前往 [Releases](https://github.com/sun123ziton/RailWatch-12306/releases/latest) 下载安装包。安装包已内置运行环境，只需额外安装 **Microsoft Edge**。
 
 | 平台 | 安装包 | 更新方式 |
 | --- | --- | --- |
@@ -145,7 +147,7 @@
 <details>
 <summary><b>需要提供 12306 账号密码吗？</b></summary>
 
-不需要。你在受控的 Chrome 窗口中、于官方页面登录，RailWatch 不读取也不保存你的 12306 密码。
+不需要。你在受控的 Edge 窗口中、于官方页面登录，RailWatch 不读取也不保存你的 12306 密码。
 </details>
 
 <details>
@@ -173,14 +175,14 @@
 </details>
 
 <details>
-<summary><b>ChromeDriver 从哪里下载？</b></summary>
+<summary><b>EdgeDriver 从哪里下载？</b></summary>
 
-点击「检查环境」或「下载 ChromeDriver」时，RailWatch 会按本机 Chrome 主版本选择驱动。已内置该版本和平台 SHA-256 摘要时，可从国内镜像下载并校验。其他版本直接从 Google 官方 HTTPS 地址下载并校验对象完整性。安装前还会核对驱动报告的完整版本号。如需离线或使用自备驱动，也可将对应版本的 `chromedriver.exe`（Windows）或 `chromedriver`（macOS）直接放入应用数据目录。
+点击「检查环境」时，程序会识别 Microsoft Edge，并通过 Selenium Manager 从微软下载匹配的 EdgeDriver。驱动保存在本机应用数据目录，后续可复用；Edge 更新后会重新匹配版本。Edge 版使用独立的登录资料目录，首次运行需重新登录 12306。
 </details>
 
 ## 参与贡献
 
-欢迎提交 [Issue](https://github.com/shyrel666/RailWatch-12306/issues) 与 Pull Request，开始前请阅读[贡献指南](CONTRIBUTING.md)；安全问题请按[安全策略](SECURITY.md)报告。反馈时请隐去姓名、证件号和订单号。
+欢迎提交 [Issue](https://github.com/sun123ziton/RailWatch-12306/issues) 与 Pull Request，开始前请阅读[贡献指南](CONTRIBUTING.md)；安全问题请按[安全策略](SECURITY.md)报告。反馈时请隐去姓名、证件号和订单号。
 
 ## 许可与声明
 

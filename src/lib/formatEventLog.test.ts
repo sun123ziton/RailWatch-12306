@@ -32,11 +32,11 @@ test("one presentation preserves every filter and merged-entry count", () => {
 });
 
 const envCheckLogs: LogEntry[] = [
-  { time: "19:54:17", level: "INFO", message: "正在检查 Python、Selenium 和 ChromeDriver..." },
+  { time: "19:54:17", level: "INFO", message: "正在检查 Python、Selenium 和 EdgeDriver..." },
   { time: "19:54:17", level: "INFO", message: "Python 3.10.8" },
   { time: "19:54:17", level: "INFO", message: "平台 win32" },
-  { time: "19:54:17", level: "INFO", message: "Chrome 版本: 148" },
-  { time: "19:54:17", level: "SUCCESS", message: "ChromeDriver 已找到: D:/driver/chromedriver.exe" },
+  { time: "19:54:17", level: "INFO", message: "Edge 版本: 148" },
+  { time: "19:54:17", level: "SUCCESS", message: "EdgeDriver 已找到: D:/driver/chromedriver.exe" },
   { time: "19:54:18", level: "SUCCESS", message: "✅ undetected-chromedriver 初始化成功" },
   { time: "19:54:18", level: "INFO", message: "📁 用户数据目录: C:/profile" },
 ];
@@ -75,7 +75,7 @@ describe("presentEventLogs", () => {
     expect(events[1]?.detail).toContain("正在检查 Python");
     expect(events[1]?.detail).toContain("Python 3.10.8");
     expect(events[1]?.detail).toContain("平台 win32");
-    expect(events[1]?.detail).toContain("Chrome 版本: 148");
+    expect(events[1]?.detail).toContain("Edge 版本: 148");
     expect(events[1]?.detail).toContain("D:/driver/chromedriver.exe");
     expect(events[0]?.detail).toContain("C:/profile");
   });
@@ -126,7 +126,7 @@ describe("presentEventLogs", () => {
   test("never hides warning or error messages matching technical or query prefixes", () => {
     const logs: LogEntry[] = [
       envCheckLogs[0],
-      { time: "19:54:18", level: "WARN", message: "未找到 ChromeDriver。" },
+      { time: "19:54:18", level: "WARN", message: "未找到 EdgeDriver。" },
       { time: "19:54:19", level: "ERROR", message: "等待查询结果：超时" },
       { time: "19:54:20", level: "INFO", message: "提示: 请下载驱动" },
     ];
@@ -164,7 +164,7 @@ describe("presentEventLogs", () => {
     expect(eventCategory("已加载保存的设置。")).toBe("设置");
     expect(eventCategory("起售前登录检查通过，最后10秒停止保活检查。")).toBe("登录");
     expect(eventCategory("监控已启动：正在查询目标车次")).toBe("监控");
-    expect(eventCategory("ChromeDriver 已自动更新到匹配版本。")).toBe("环境");
+    expect(eventCategory("EdgeDriver 已自动更新到匹配版本。")).toBe("环境");
     expect(eventCategory("应用启动")).toBe("系统");
   });
 

@@ -95,17 +95,17 @@ from railwatch_trip_check import describe_trip, read_existing_orders, trip_confl
 from railwatch_cleanup import checked_data_path, release_orphan_browsers, reset_directory
 
 try:
-    from chromedriver_manager import (
-        CHROME_DOWNLOAD_URL,
-        detect_chrome_version,
-        detect_chromedriver_version,
-        download_and_install_chromedriver,
-        get_chrome_version_info,
+    from edgedriver_manager import (
+        EDGE_DOWNLOAD_URL as CHROME_DOWNLOAD_URL,
+        detect_edge_version as detect_chrome_version,
+        driver_version as detect_chromedriver_version,
+        install_driver as download_and_install_chromedriver,
+        version_info as get_chrome_version_info,
     )
 
     CD_MANAGER_AVAILABLE = True
 except ImportError:
-    CHROME_DOWNLOAD_URL = "https://www.google.cn/chrome/"
+    CHROME_DOWNLOAD_URL = "https://www.microsoft.com/edge/download"
     detect_chrome_version = None
     detect_chromedriver_version = None
     download_and_install_chromedriver = None
@@ -115,11 +115,11 @@ except ImportError:
 SELENIUM_IMPORT_ERROR = None
 try:
     from selenium import webdriver
-    from selenium.webdriver.chrome.service import Service
+    from selenium.webdriver.edge.service import Service
     # selenium >= 4.44 lazy-loads browser submodules via module __getattr__, so a
-    # frozen/partial install only fails when ChromeOptions is first touched.
+    # frozen/partial install only fails when EdgeOptions is first touched.
     # Resolve it here to surface the real error at startup instead of mid-task.
-    webdriver.ChromeOptions
+    webdriver.EdgeOptions
     SELENIUM_AVAILABLE = True
 except ImportError as exc:
     webdriver = None
@@ -151,8 +151,7 @@ LOGIN_URL = "https://kyfw.12306.cn/otn/resources/login.html"
 QUERY_URL = "https://kyfw.12306.cn/otn/leftTicket/init?linktypeid=dc"
 MAX_LOG_ENTRIES = 1000
 CHROMEDRIVER_MIRROR_HINT = (
-    "https://registry.npmmirror.com/binary.html?path=chrome-for-testing/ "
-    "(或官方源 https://googlechromelabs.github.io/chrome-for-testing/)"
+    "https://developer.microsoft.com/microsoft-edge/tools/webdriver/ "
 )
 # Local observation budget, not an official payment deadline.
 ORDER_OBSERVATION_SECONDS = 600
@@ -170,7 +169,7 @@ VERIFICATION_PUSH_HINT = "需要回到电脑上的受控浏览器完成。"
 LOGIN_PROBE_TIMEOUT_SECONDS = 3
 KEYCHAIN_PENDING_HINT = "外部通知凭据尚未授权，命中时无法发送外部提醒；请在系统钥匙串授权弹窗中选择“始终允许”。"
 KEYCHAIN_BUSY_MESSAGE = "macOS 钥匙串授权尚未完成，请先处理系统授权弹窗后重试。"
-CHROMEDRIVER_NAME = "chromedriver.exe" if sys.platform == "win32" else "chromedriver"
+CHROMEDRIVER_NAME = "msedgedriver.exe" if sys.platform == "win32" else "msedgedriver"
 # Stay clearly under App.tsx's 180s runtime polling interval so consecutive polls do not hit nearly-unexpired cache.
 CONNECTIVITY_CACHE_TTL_SECONDS = 150.0
 CHROME_VERSION_CACHE_TTL_SECONDS = 300.0
@@ -1032,7 +1031,7 @@ class RailWatchBridge:
 
     def _ensure_matching_chromedriver(self, force: bool = False,
                                       progress_callback: Optional[Callable[[dict], None]] = None) -> None:
-        """Chrome 会自动升级，本地 ChromeDriver 可能落后于已安装 Chrome；发现大版本不匹配时自动补齐。
+        """Edge 会自动升级，本地 EdgeDriver 可能落后于已安装 Edge；发现大版本不匹配时自动补齐。
 
         force=True 供「检查环境」显式触发，即使上一次自动修复失败也重试；
         普通启动路径不强制重试，避免离线时反复等待下载超时。
@@ -1048,18 +1047,18 @@ class RailWatchBridge:
         driver_version = None
         if detect_chromedriver_version and os.path.exists(self.chromedriver_path):
             driver_version = detect_chromedriver_version(self.chromedriver_path)
-        driver_major = driver_version.split(".")[0] if driver_version else None
+        driver_major = ".".join(driver_version.split(".")[:3]) if driver_version else None
         if driver_major == chrome_major:
             self._chromedriver_repair_failed = False
             return
 
         if driver_major:
             self.log(
-                f"正在为 Chrome {chrome_major} 更新浏览器驱动（ChromeDriver {driver_version}），请稍候。",
+                f"正在为 Edge {chrome_major} 更新浏览器驱动（EdgeDriver {driver_version}），请稍候。",
                 "INFO",
             )
         else:
-            self.log(f"正在为 Chrome {chrome_major} 下载浏览器驱动（ChromeDriver），请稍候。", "INFO")
+            self.log(f"正在为 Edge {chrome_major} 下载浏览器驱动（EdgeDriver），请稍候。", "INFO")
         try:
             progress_options = {"progress_callback": progress_callback} if progress_callback else {}
             dest_path = download_and_install_chromedriver(
@@ -1070,20 +1069,20 @@ class RailWatchBridge:
             )
         except Exception as exc:
             self._chromedriver_repair_failed = True
-            self.log(f"自动下载 ChromeDriver 失败，将继续使用现有配置: {exc}", "WARN")
+            self.log(f"自动下载 EdgeDriver 失败，将继续使用现有配置: {exc}", "WARN")
             return
         self.chromedriver_path = dest_path
         self._chromedriver_repair_failed = False
         self._invalidate_runtime_caches(chrome=True)
-        self.emit("labels", {"chromedriver_path": dest_path, "chrome_version": f"Chrome {chrome_major}"})
-        self.log("ChromeDriver 已自动更新到匹配版本。", "SUCCESS")
+        self.emit("labels", {"chromedriver_path": dest_path, "chrome_version": f"Edge {chrome_major}"})
+        self.log("EdgeDriver 已自动更新到匹配版本。", "SUCCESS")
 
     @idle_browser_command
     def check_environment(self) -> dict:
         if self.is_monitoring:
             raise RuntimeError("监控运行中，请先停止监控后再检查环境。")
         report = self._environment_progress_reporter("checkEnvironment")
-        report({"stage": "checking", "message": "正在检查运行组件与本机 Chrome 版本…"})
+        report({"stage": "checking", "message": "正在检查运行组件与本机 Edge 版本…"})
 
         def download_progress(payload: dict) -> None:
             # Completing the download does not mean the browser check has passed.
@@ -1094,7 +1093,7 @@ class RailWatchBridge:
 
         self._invalidate_runtime_caches(chrome=True, connectivity=True)
         try:
-            self.log("正在检查 Python、Selenium 和 ChromeDriver...")
+            self.log("正在检查 Python、Selenium 和 EdgeDriver...")
             if not SELENIUM_AVAILABLE:
                 detail = f"（{SELENIUM_IMPORT_ERROR}）" if SELENIUM_IMPORT_ERROR else ""
                 raise RuntimeError(f"Selenium 未安装或加载失败{detail}，请运行 pip install -r requirements.txt。")
@@ -1105,23 +1104,23 @@ class RailWatchBridge:
 
             chrome_ver = detect_chrome_version() if CD_MANAGER_AVAILABLE and detect_chrome_version else None
             if chrome_ver:
-                self.log(f"Chrome 版本: {chrome_ver}")
+                self.log(f"Edge 版本: {chrome_ver}")
             else:
-                self.log(f"未检测到 Chrome 浏览器。请先安装 Chrome: {CHROME_DOWNLOAD_URL}", "WARN")
+                self.log(f"未检测到 Edge 浏览器。请先安装 Edge: {CHROME_DOWNLOAD_URL}", "WARN")
 
             if os.path.exists(self.chromedriver_path):
-                self.log(f"ChromeDriver 已找到: {self.chromedriver_path}", "SUCCESS")
+                self.log(f"EdgeDriver 已找到: {self.chromedriver_path}", "SUCCESS")
             else:
-                self.log("未找到 ChromeDriver。", "WARN")
+                self.log("未找到 EdgeDriver。", "WARN")
                 if chrome_ver and CD_MANAGER_AVAILABLE:
-                    self.log(f"提示: 点击「下载 ChromeDriver」自动获取 Chrome {chrome_ver} 对应版本。", "INFO")
+                    self.log(f"提示: 点击「下载 EdgeDriver」自动获取 Edge {chrome_ver} 对应版本。", "INFO")
                 else:
-                    self.log(f"提示: 请手动下载 ChromeDriver: {CHROMEDRIVER_MIRROR_HINT}", "INFO")
+                    self.log(f"提示: 请手动下载 EdgeDriver: {CHROMEDRIVER_MIRROR_HINT}", "INFO")
 
-            report({"stage": "verifying", "message": "正在验证 Chrome 启动与驱动连接…"})
+            report({"stage": "verifying", "message": "正在验证 Edge 启动与驱动连接…"})
             with self._driver_lock, self._driver_call_lock:
                 if self.driver and not driver_session_alive(self.driver):
-                    self.log("受控浏览器已关闭，将重新启动 Chrome 进行环境检查。", "WARN")
+                    self.log("受控浏览器已关闭，将重新启动 Edge 进行环境检查。", "WARN")
                     self._release_driver()
                 if self.driver:
                     self.driver.execute_script("return document.readyState")
@@ -1138,9 +1137,9 @@ class RailWatchBridge:
             lowered = error_msg.lower()
             if "version" in lowered or "session not created" in lowered:
                 if CD_MANAGER_AVAILABLE:
-                    error_msg += "\n\n可能是 ChromeDriver 版本与 Chrome 不匹配，点击「下载 ChromeDriver」自动获取正确版本。"
+                    error_msg += "\n\n可能是 EdgeDriver 版本与 Edge 不匹配，点击「下载 EdgeDriver」自动获取正确版本。"
                 else:
-                    error_msg += f"\n\n请下载与 Chrome 版本匹配的 ChromeDriver: {CHROMEDRIVER_MIRROR_HINT}"
+                    error_msg += f"\n\n请下载与 Edge 版本匹配的 EdgeDriver: {CHROMEDRIVER_MIRROR_HINT}"
             message = f"环境检查失败: {error_msg}"
             self.log(message, "ERROR")
             report({"stage": "error", "status": "error", "message": message})
@@ -1151,17 +1150,17 @@ class RailWatchBridge:
     @idle_browser_command
     def download_chromedriver(self) -> dict:
         report = self._environment_progress_reporter("downloadChromeDriver")
-        report({"stage": "checking", "message": "正在检测 Chrome 版本，准备下载匹配的驱动…"})
+        report({"stage": "checking", "message": "正在检测 Edge 版本，准备下载匹配的驱动…"})
         try:
             if not CD_MANAGER_AVAILABLE or not detect_chrome_version or not download_and_install_chromedriver:
                 raise RuntimeError(
-                    f"chromedriver_manager 模块不可用。请手动下载 ChromeDriver：{CHROMEDRIVER_MIRROR_HINT}"
+                    f"edgedriver_manager 模块不可用。请手动下载 EdgeDriver：{CHROMEDRIVER_MIRROR_HINT}"
                 )
             chrome_ver = detect_chrome_version()
             if not chrome_ver:
-                self.log("未检测到 Chrome 浏览器，无法自动匹配版本。", "WARN")
-                self.log(f"请先安装 Chrome: {CHROME_DOWNLOAD_URL}", "WARN")
-                report({"stage": "error", "status": "error", "message": "未检测到 Chrome 浏览器，请先安装 Chrome 后重试。"})
+                self.log("未检测到 Edge 浏览器，无法自动匹配版本。", "WARN")
+                self.log(f"请先安装 Edge: {CHROME_DOWNLOAD_URL}", "WARN")
+                report({"stage": "error", "status": "error", "message": "未检测到 Edge 浏览器，请先安装 Edge 后重试。"})
                 return {"chromedriver_path": self.chromedriver_path, "chrome_version": ""}
             dest_path = download_and_install_chromedriver(
                 target_dir=self.data_dir,
@@ -1171,12 +1170,12 @@ class RailWatchBridge:
             )
             self.chromedriver_path = dest_path
             self._invalidate_runtime_caches(chrome=True)
-            self.emit("labels", {"chromedriver_path": dest_path, "chrome_version": f"Chrome {chrome_ver}"})
-            self.log("ChromeDriver 下载完成，可以运行环境检查。", "SUCCESS")
-            report({"stage": "complete", "status": "success", "message": "ChromeDriver 下载完成，可以运行环境检查。"})
-            return {"chromedriver_path": dest_path, "chrome_version": f"Chrome {chrome_ver}"}
+            self.emit("labels", {"chromedriver_path": dest_path, "chrome_version": f"Edge {chrome_ver}"})
+            self.log("EdgeDriver 下载完成，可以运行环境检查。", "SUCCESS")
+            report({"stage": "complete", "status": "success", "message": "EdgeDriver 下载完成，可以运行环境检查。"})
+            return {"chromedriver_path": dest_path, "chrome_version": f"Edge {chrome_ver}"}
         except Exception as exc:
-            report({"stage": "error", "status": "error", "message": f"ChromeDriver 下载失败: {exc}"})
+            report({"stage": "error", "status": "error", "message": f"EdgeDriver 下载失败: {exc}"})
             raise
 
     @idle_browser_command
@@ -1871,7 +1870,7 @@ class RailWatchBridge:
             return {
                 "requires_confirmation": True,
                 "title": "关闭浏览器",
-                "message": "是否关闭受控的 Chrome 会话？",
+                "message": "是否关闭受控的 Edge 会话？",
             }
         try:
             with self._driver_lock:
@@ -2855,7 +2854,7 @@ class RailWatchBridge:
         pass
 
     def _dispose_driver(self, driver) -> Optional[Exception]:
-        """尽力关闭浏览器并结束它背后的 ChromeDriver 进程，返回 quit 时的异常。"""
+        """尽力关闭浏览器并结束它背后的 EdgeDriver 进程，返回 quit 时的异常。"""
         error = None
         try:
             driver.quit()
@@ -2870,7 +2869,7 @@ class RailWatchBridge:
         return error
 
     def _release_driver(self, strict: bool = False) -> None:
-        """丢弃缓存句柄，并清理它残留的浏览器与 ChromeDriver 进程。"""
+        """丢弃缓存句柄，并清理它残留的浏览器与 EdgeDriver 进程。"""
         with self._driver_call_lock:
             driver = self.driver
             self.device_id_protector = None
@@ -2883,13 +2882,13 @@ class RailWatchBridge:
         self.emit_state(replace(self.state, login_ready=False, query_ready=False))
 
     def _terminate_profile_chrome(self) -> int:
-        """停止仍占用本应用浏览器配置目录的残留 Chrome。
+        """停止仍占用本应用浏览器配置目录的残留 Edge。
 
-        应用被强制退出时 Selenium Chrome 会存活下来；配置目录被它占用后，
-        新启动的 Chrome 会在 DevToolsActivePort 生成前直接退出。
-        只按命令行里的配置目录匹配，不会波及用户自己的 Chrome 窗口。
+        应用被强制退出时 Selenium Edge 会存活下来；配置目录被它占用后，
+        新启动的 Edge 会在 DevToolsActivePort 生成前直接退出。
+        只按命令行里的配置目录匹配，不会波及用户自己的 Edge 窗口。
         """
-        profile_dir = os.path.join(self.data_dir, "chrome_profile_12306")
+        profile_dir = os.path.join(self.data_dir, "edge_profile_12306")
         try:
             if sys.platform == "win32":
                 # Keep the path out of PowerShell source. Match the complete
@@ -2897,7 +2896,7 @@ class RailWatchBridge:
                 script = r'''
 $cleanupEscapedPath = [regex]::Escape($env:RAILWATCH_CLEANUP_PROFILE.Replace('\', '/'))
 $pattern = '(?:^|\s)(?:"--user-data-dir=' + $cleanupEscapedPath + '"|--user-data-dir="' + $cleanupEscapedPath + '"|--user-data-dir=' + $cleanupEscapedPath + ')(?=\s|$)'
-$targets = @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" |
+$targets = @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" |
     Where-Object { $_.CommandLine -and $_.CommandLine.Replace('\', '/') -match $pattern } |
     Select-Object -ExpandProperty ProcessId)
 $targets | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
@@ -2914,7 +2913,7 @@ $targets.Count
                                     capture_output=True, text=True, timeout=15)
             return 1 if result.returncode == 0 else 0
         except (OSError, subprocess.SubprocessError) as exc:
-            self.log(f"清理残留 Chrome 失败（{type(exc).__name__}），如反复出现请手动关闭旧的受控浏览器窗口。", "WARN")
+            self.log(f"清理残留 Edge 失败（{type(exc).__name__}），如反复出现请手动关闭旧的受控浏览器窗口。", "WARN")
             return 0
 
     @staticmethod
@@ -2927,9 +2926,9 @@ $targets.Count
     def _launch_chrome(self, options):
         service = Service(executable_path=self.chromedriver_path) if Service and os.path.exists(self.chromedriver_path) else None
         try:
-            return webdriver.Chrome(options=options, service=service) if service else webdriver.Chrome(options=options)
+            return webdriver.Edge(options=options, service=service) if service else webdriver.Edge(options=options)
         except Exception:
-            # A failed session still leaves its ChromeDriver listening; stop it.
+            # A failed session still leaves its EdgeDriver listening; stop it.
             if service is not None:
                 try:
                     service.stop()
@@ -2943,16 +2942,16 @@ $targets.Count
                 if self.driver and driver_session_alive(self.driver):
                     return self.driver
                 if self.driver:
-                    self.log("受控浏览器已关闭，正在重新启动 Chrome。", "WARN")
+                    self.log("受控浏览器已关闭，正在重新启动 Edge。", "WARN")
                     self._release_driver()
         if not SELENIUM_AVAILABLE or webdriver is None:
             raise RuntimeError("Selenium 未安装。")
 
         self._ensure_matching_chromedriver()
 
-        profile_dir = os.path.join(self.data_dir, "chrome_profile_12306")
+        profile_dir = os.path.join(self.data_dir, "edge_profile_12306")
         os.makedirs(profile_dir, exist_ok=True)
-        options = webdriver.ChromeOptions()
+        options = webdriver.EdgeOptions()
         options.add_argument(f"--user-data-dir={profile_dir}")
         options.add_argument("--profile-directory=Default")
         options.add_argument("--start-maximized")
@@ -2967,14 +2966,14 @@ $targets.Count
             from anti_detect import apply_chrome_launch_hardening
             apply_chrome_launch_hardening(options)
         except Exception as harden_exc:
-            self.log(f"启动硬化未应用（继续使用默认 Chrome 选项）: {harden_exc}", "WARN")
+            self.log(f"启动硬化未应用（继续使用默认 Edge 选项）: {harden_exc}", "WARN")
         try:
             driver = self._launch_chrome(options)
         except Exception as exc:
             if not self._is_profile_locked_start(exc):
                 raise
-            # One recoverable cause: a previous hard exit left Chrome holding the profile.
-            self.log("检测到残留的受控 Chrome 仍占用浏览器配置，已自动清理并重试。", "WARN")
+            # One recoverable cause: a previous hard exit left Edge holding the profile.
+            self.log("检测到残留的受控 Edge 仍占用浏览器配置，已自动清理并重试。", "WARN")
             self._terminate_profile_chrome()
             time.sleep(0.5)
             driver = self._launch_chrome(options)

@@ -1758,7 +1758,7 @@ class RailWatchBridgeContractTests(unittest.TestCase):
             events = []
             bridge = RailWatchBridge(data_dir=temp_dir, event_callback=events.append)
             bridge._start_connectivity_probe = lambda: None
-            stale_path = os.path.join(temp_dir, "stale", "chromedriver.exe")
+            stale_path = os.path.join(temp_dir, "stale", "msedgedriver.exe")
             os.makedirs(os.path.dirname(stale_path))
             with open(stale_path, "wb") as handle:
                 handle.write(b"stub")
@@ -1774,20 +1774,20 @@ class RailWatchBridgeContractTests(unittest.TestCase):
                 progress_callback({"stage": "complete", "message": "驱动安装完成"})
                 self.assertFalse(any(event["payload"].get("status") == "success"
                                      for event in events if event["event"] == "environmentProgress"))
-                return os.path.join(target_dir, "chromedriver.exe")
+                return os.path.join(target_dir, "msedgedriver.exe")
 
             bridge._ensure_driver = lambda test_only=False: FakeDriver()
 
             with patch("railwatch_bridge.CD_MANAGER_AVAILABLE", True), \
                 patch("railwatch_bridge.SELENIUM_AVAILABLE", True), \
-                patch("railwatch_bridge.detect_chrome_version", lambda: "152"), \
+                patch("railwatch_bridge.detect_chrome_version", lambda: "152.0.7977"), \
                 patch("railwatch_bridge.detect_chromedriver_version", lambda path: "148.0.7778.178"), \
                 patch("railwatch_bridge.download_and_install_chromedriver", fake_install):
                 payload = bridge.check_environment()
 
-            self.assertEqual(captured["major_version"], "152")
+            self.assertEqual(captured["major_version"], "152.0.7977")
             self.assertEqual(captured["target_dir"], temp_dir)
-            self.assertEqual(bridge.chromedriver_path, os.path.join(temp_dir, "chromedriver.exe"))
+            self.assertEqual(bridge.chromedriver_path, os.path.join(temp_dir, "msedgedriver.exe"))
             self.assertTrue(payload["environment_ready"])
             progress = [event["payload"] for event in events if event["event"] == "environmentProgress"]
             self.assertEqual(progress[0]["stage"], "checking")
@@ -1812,7 +1812,7 @@ class RailWatchBridgeContractTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp_dir:
             bridge = RailWatchBridge(data_dir=temp_dir, event_callback=lambda event: None)
-            driver_path = os.path.join(temp_dir, "chromedriver.exe")
+            driver_path = os.path.join(temp_dir, "msedgedriver.exe")
             with open(driver_path, "wb") as handle:
                 handle.write(b"stub")
             bridge.chromedriver_path = driver_path
@@ -1822,7 +1822,7 @@ class RailWatchBridgeContractTests(unittest.TestCase):
 
             with patch("railwatch_bridge.CD_MANAGER_AVAILABLE", True), \
                 patch("railwatch_bridge.SELENIUM_AVAILABLE", True), \
-                patch("railwatch_bridge.detect_chrome_version", lambda: "152"), \
+                patch("railwatch_bridge.detect_chrome_version", lambda: "152.0.7977"), \
                 patch("railwatch_bridge.detect_chromedriver_version", lambda path: "152.0.7977.65"), \
                 patch("railwatch_bridge.download_and_install_chromedriver", lambda **kwargs: install_called.append(kwargs)):
                 payload = bridge.check_environment()
@@ -1843,7 +1843,7 @@ class RailWatchBridgeContractTests(unittest.TestCase):
                 raise RuntimeError("network down")
 
             with patch("railwatch_bridge.CD_MANAGER_AVAILABLE", True), \
-                patch("railwatch_bridge.detect_chrome_version", lambda: "152"), \
+                patch("railwatch_bridge.detect_chrome_version", lambda: "152.0.7977"), \
                 patch("railwatch_bridge.detect_chromedriver_version", lambda path: None), \
                 patch("railwatch_bridge.download_and_install_chromedriver", fake_install):
                 bridge._ensure_matching_chromedriver()
@@ -1860,12 +1860,12 @@ class RailWatchBridgeContractTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp_dir:
             bridge = RailWatchBridge(data_dir=temp_dir, event_callback=lambda event: None)
-            bridge.chromedriver_path = os.path.join("C:\\", "Program Files", "packaged", "chromedriver.exe")
+            bridge.chromedriver_path = os.path.join("C:\\", "Program Files", "packaged", "msedgedriver.exe")
             captured = {}
 
             def fake_install(target_dir, major_version, log_callback, progress_callback=None):
                 captured["target_dir"] = target_dir
-                return os.path.join(target_dir, "chromedriver.exe")
+                return os.path.join(target_dir, "msedgedriver.exe")
 
             with patch("railwatch_bridge.CD_MANAGER_AVAILABLE", True), \
                 patch("railwatch_bridge.detect_chrome_version", lambda: "148"), \
@@ -1887,7 +1887,7 @@ class RailWatchBridgeContractTests(unittest.TestCase):
             self.assertNotIn("google.com/chrome", str(cm.exception))
 
             bridge = RailWatchBridge(data_dir=temp_dir, event_callback=lambda event: None)
-            bridge.chromedriver_path = os.path.join(temp_dir, "missing", "chromedriver.exe")
+            bridge.chromedriver_path = os.path.join(temp_dir, "missing", "msedgedriver.exe")
             bridge._start_connectivity_probe = lambda: None
 
             with patch("railwatch_bridge.CD_MANAGER_AVAILABLE", True), \
@@ -1895,13 +1895,13 @@ class RailWatchBridgeContractTests(unittest.TestCase):
                 result = bridge.download_chromedriver()
             self.assertEqual(result["chrome_version"], "")
             messages = "\n".join(entry["message"] for entry in bridge.log_entries)
-            self.assertIn("https://www.google.cn/chrome/", messages)
+            self.assertIn("https://www.microsoft.com/edge/download", messages)
             self.assertNotIn("google.com/chrome", messages)
 
             with patch("railwatch_bridge.CD_MANAGER_AVAILABLE", False):
                 with self.assertRaises(RuntimeError) as manual_err:
                     bridge.download_chromedriver()
-            self.assertIn("registry.npmmirror.com", str(manual_err.exception))
+            self.assertIn("developer.microsoft.com", str(manual_err.exception))
 
             bridge.log_entries.clear()
             with patch("railwatch_bridge.CD_MANAGER_AVAILABLE", False), \
@@ -1909,8 +1909,8 @@ class RailWatchBridgeContractTests(unittest.TestCase):
                 bridge._ensure_driver = lambda test_only=False: (_ for _ in ()).throw(RuntimeError("session not created: version"))
                 bridge.check_environment()
             env_messages = "\n".join(entry["message"] for entry in bridge.log_entries)
-            self.assertIn("https://www.google.cn/chrome/", env_messages)
-            self.assertIn("registry.npmmirror.com", env_messages)
+            self.assertIn("https://www.microsoft.com/edge/download", env_messages)
+            self.assertIn("developer.microsoft.com", env_messages)
             self.assertNotIn("google.com/chrome", env_messages)
 
     def test_browser_uses_persistent_profile_bounded_transport_and_hygiene_only(self):
@@ -1925,7 +1925,7 @@ class RailWatchBridgeContractTests(unittest.TestCase):
 
         options.add_experimental_option.side_effect = add_exp
         chrome = Mock(return_value=driver)
-        with patch.object(bridge, "_ensure_matching_chromedriver"), patch("railwatch_bridge.SELENIUM_AVAILABLE", True), patch("railwatch_bridge.webdriver", Mock(Chrome=chrome, ChromeOptions=Mock(return_value=options))):
+        with patch.object(bridge, "_ensure_matching_chromedriver"), patch("railwatch_bridge.SELENIUM_AVAILABLE", True), patch("railwatch_bridge.webdriver", Mock(Edge=chrome, EdgeOptions=Mock(return_value=options))):
             self.assertIs(bridge._ensure_driver(), driver)
         self.assertTrue(any(value.startswith("--user-data-dir=") for value in chrome.call_args.kwargs["options"].arguments))
         self.assertEqual(driver.command_executor.client_config.timeout, 35)
@@ -2021,7 +2021,7 @@ class StaleBrowserSessionTests(unittest.TestCase):
         bridge.driver = closed
         replacement = Mock()
         webdriver_module = Mock()
-        webdriver_module.Chrome.return_value = replacement
+        webdriver_module.Edge.return_value = replacement
 
         with patch.object(bridge, "_ensure_matching_chromedriver"), \
                 patch("railwatch_bridge.SELENIUM_AVAILABLE", True), \
@@ -2151,7 +2151,7 @@ class StaleBrowserSessionTests(unittest.TestCase):
             state = bridge.check_environment()
 
         self.assertIn("invalid session id", state["error_message"])
-        self.assertNotIn("版本与 Chrome 不匹配", state["error_message"])
+        self.assertNotIn("版本与 Edge 不匹配", state["error_message"])
 
     def test_environment_error_keeps_the_version_hint_for_a_real_version_mismatch(self):
         bridge = self._bridge()
@@ -2166,7 +2166,7 @@ class StaleBrowserSessionTests(unittest.TestCase):
                 patch("railwatch_bridge.SELENIUM_AVAILABLE", True):
             state = bridge.check_environment()
 
-        self.assertIn("版本与 Chrome 不匹配", state["error_message"])
+        self.assertIn("版本与 Edge 不匹配", state["error_message"])
 
     def test_check_environment_restarts_connectivity_probe_after_success(self):
         import threading
@@ -2334,7 +2334,7 @@ class DriverLaunchRecoveryTests(unittest.TestCase):
             issued.append((command, kwargs))
             return Result()
 
-        profile = os.path.join(bridge.data_dir, "chrome_profile_12306")
+        profile = os.path.join(bridge.data_dir, "edge_profile_12306")
         with patch("railwatch_bridge.subprocess.run", fake_run), patch("railwatch_bridge.sys.platform", "win32"):
             killed = bridge._terminate_profile_chrome()
         self.assertEqual(killed, 2)
@@ -2360,7 +2360,7 @@ class DriverLaunchRecoveryTests(unittest.TestCase):
         command, options = calls[0]
         for folder in (r"C:\Users\Test User\railwatch", r"C:\Users\O'Brien [work] $()\railwatch",
                        r"C:\Users\张三 的电脑\AppData\Local\railwatch"):
-            profile = folder + r"\chrome_profile_12306"
+            profile = folder + r"\edge_profile_12306"
             lines = [
                 f'chrome.exe "--user-data-dir={profile}" --test',
                 f'chrome.exe --user-data-dir="{profile}" --test',

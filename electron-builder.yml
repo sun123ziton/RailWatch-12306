@@ -2,7 +2,7 @@ appId: org.railwatch.railwatch12306
 productName: RailWatch 12306
 publish:
   provider: github
-  owner: shyrel666
+  owner: sun123ziton
   repo: RailWatch-12306
 directories:
   output: release

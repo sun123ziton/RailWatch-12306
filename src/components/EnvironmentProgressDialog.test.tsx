@@ -7,7 +7,7 @@ import { EnvironmentProgressDialog } from "./EnvironmentProgressDialog";
 const start = new Date("2026-11-15T05:00:00Z").getTime() / 1000;
 const progress: EnvironmentProgress = {
   operation: "checkEnvironment", status: "running", started_at: start, updated_at: start,
-  stage: "downloading", message: "正在下载匹配的 ChromeDriver", source: "npmmirror 镜像",
+  stage: "downloading", message: "正在下载匹配的 EdgeDriver", source: "npmmirror 镜像",
   downloaded_bytes: 2 * 1024 * 1024, total_bytes: 8 * 1024 * 1024,
   bytes_per_second: 256 * 1024, eta_seconds: 24,
 };
@@ -54,7 +54,7 @@ test("streaming version information shows reading progress separately from drive
   expect(metric("预计读取剩余")).toBe("约 24 秒");
   expect(screen.queryByText("预计下载剩余")).toBeNull();
   expect(screen.getByRole("heading", { name: "正在读取版本信息" })).toBeTruthy();
-  expect(screen.getByText("查找与本机 Chrome 匹配的驱动。")).toBeTruthy();
+  expect(screen.getByText("查找与本机 Edge 匹配的驱动。")).toBeTruthy();
   view.rerender(<EnvironmentProgressDialog progress={{ ...progress, stage: "resolving",
     total_bytes: null, message: "正在读取可用版本信息" }} open onClose={vi.fn()} />);
   expect(screen.getByText("2.0 MB").textContent).toBe("2.0 MB已读取");

@@ -134,7 +134,7 @@ export function getCommandConfirmation(command: RailWatchCommandName, payload: R
   if (command === "closeBrowser") {
     return {
       title: "关闭浏览器",
-      message: "是否关闭受控的 Chrome 会话？",
+      message: "是否关闭受控的 Edge 会话？",
     };
   }
   if (command === "startMonitor") {

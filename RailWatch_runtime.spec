@@ -38,7 +38,7 @@ datas = [(os.path.join(SPECPATH, "railwatch_policies", name), "railwatch_policie
                       "notification_channels.json", "train_codes.json", "idle_policies.json")]
 # macOS downloads its driver into the data directory on first environment check.
 for optional_file in (
-    *(("chromedriver.exe",) if IS_WINDOWS else ()),
+    *(("msedgedriver.exe",) if IS_WINDOWS else ()),
     "LICENSE.chromedriver",
     "THIRD_PARTY_NOTICES.chromedriver",
 ):

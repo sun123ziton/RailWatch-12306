@@ -41,9 +41,9 @@ $byId = @{}
 foreach ($entry in $all) { $byId[[int]$entry.ProcessId] = $entry }
 $profile = [regex]::Escape($env:RAILWATCH_CLEANUP_PROFILE.Replace('\', '/'))
 $pattern = '(?:^|\s)(?:"--user-data-dir=' + $profile + '"|--user-data-dir="' + $profile + '"|--user-data-dir=' + $profile + ')(?=\s|$)'
-$drivers = @($all | Where-Object { $_.Name -eq 'chromedriver.exe' -and $_.ExecutablePath -and
+$drivers = @($all | Where-Object { $_.Name -eq 'msedgedriver.exe' -and $_.ExecutablePath -and
     $_.ExecutablePath.Replace('\', '/') -eq $env:RAILWATCH_CLEANUP_DRIVER.Replace('\', '/') })
-$browsers = @($all | Where-Object { $_.Name -eq 'chrome.exe' -and $_.CommandLine -and
+$browsers = @($all | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -and
     $_.CommandLine.Replace('\', '/') -match $pattern })
 $roots = @($drivers) + @($browsers)
 $rootIds = @($roots | ForEach-Object { [int]$_.ProcessId })
@@ -64,7 +64,7 @@ foreach ($entry in $roots) { $targets[[int]$entry.ProcessId] = $entry }
 do {
     $added = $false
     foreach ($entry in $all) {
-        if ($entry.Name -eq 'chrome.exe' -and $targets.ContainsKey([int]$entry.ParentProcessId) -and
+        if ($entry.Name -eq 'msedge.exe' -and $targets.ContainsKey([int]$entry.ParentProcessId) -and
             -not $targets.ContainsKey([int]$entry.ProcessId) -and
             $targets[[int]$entry.ParentProcessId].CreationDate -le $entry.CreationDate) {
             $targets[[int]$entry.ProcessId] = $entry
@@ -102,8 +102,8 @@ def release_orphan_browsers(directory, owned_driver_pid=0):
         result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_CLEANUP],
                                 capture_output=True, text=True, timeout=25,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                                env={**os.environ, "RAILWATCH_CLEANUP_PROFILE": str(target / "chrome_profile_12306"),
-                                     "RAILWATCH_CLEANUP_DRIVER": str(target / "chromedriver.exe"),
+                                env={**os.environ, "RAILWATCH_CLEANUP_PROFILE": str(target / "edge_profile_12306"),
+                                     "RAILWATCH_CLEANUP_DRIVER": str(target / "msedgedriver.exe"),
                                      "RAILWATCH_CLEANUP_OWNER": str(os.getpid()),
                                      "RAILWATCH_CLEANUP_OWNED_DRIVER": str(owned_driver_pid or 0)})
     except (OSError, subprocess.SubprocessError) as exc:

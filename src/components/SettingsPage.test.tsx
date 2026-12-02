@@ -23,7 +23,7 @@ function resetStore() {
       ...defaultRuntimeInfo,
       data_dir: "C:/RailWatch/data",
       chromedriver_path: "D:/RailWatch/chromedriver.exe",
-      chrome_version: "Chrome 148",
+      chrome_version: "Edge 148",
       state: { ...defaultStatus },
     },
     status: { ...defaultStatus },
@@ -110,7 +110,7 @@ describe("SettingsPage", () => {
     expect(login.hasAttribute("disabled")).toBe(true);
     expect(checkLogin.hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("status").textContent).toContain("首次使用可能需要下载浏览器驱动");
-    expect(screen.getByRole("button", { name: "下载 ChromeDriver" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "下载 EdgeDriver" }).hasAttribute("disabled")).toBe(true);
     await userEvent.click(login);
     await userEvent.click(checkLogin);
     expect(runCommand).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe("SettingsPage", () => {
     page.rerender(<SettingsPage busy={null} runCommand={runCommand} />);
     expect(login.hasAttribute("disabled")).toBe(false);
     expect(checkLogin.hasAttribute("disabled")).toBe(false);
-    expect(screen.getByRole("button", { name: "下载 ChromeDriver" }).hasAttribute("disabled")).toBe(false);
+    expect(screen.getByRole("button", { name: "下载 EdgeDriver" }).hasAttribute("disabled")).toBe(false);
     await userEvent.click(login);
     expect(runCommand).toHaveBeenCalledWith("openLogin");
   });
@@ -168,7 +168,7 @@ describe("SettingsPage", () => {
     const checkEnvironment = screen.getByRole("button", { name: /检查环境/ });
     expect(checkEnvironment).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: /下载 ChromeDriver/ }),
+      screen.getByRole("button", { name: /下载 EdgeDriver/ }),
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: /打开登录/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /检查登录/ })).toBeTruthy();

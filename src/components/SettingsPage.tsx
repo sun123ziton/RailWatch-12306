@@ -470,7 +470,7 @@ export function SettingsPage({
           </div>
           <SettingRow
             icon={Download}
-            title="ChromeDriver"
+            title="EdgeDriver"
             control={
               <Button
                 icon={<Download size={15} />}
@@ -478,12 +478,12 @@ export function SettingsPage({
                 loading={busy === "downloadChromeDriver"}
                 onClick={() => void runCommand("downloadChromeDriver")}
               >
-                下载 ChromeDriver
+                下载 EdgeDriver
               </Button>
             }
           >
             <p className="path-text mono">{runtime.chromedriver_path || "未安装"}</p>
-            <p className="setting-meta">Chrome 版本 · {runtime.chrome_version}</p>
+            <p className="setting-meta">Edge 版本 · {runtime.chrome_version}</p>
           </SettingRow>
           <SettingRow
             id="settings-login"

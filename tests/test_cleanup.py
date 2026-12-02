@@ -136,7 +136,7 @@ class CleanupTests(unittest.TestCase):
                 release_orphan_browsers(self.target)
             command, options = run.call_args
             self.assertNotIn(str(self.target), command[0][-1])
-            self.assertEqual(options["env"]["RAILWATCH_CLEANUP_DRIVER"], str(self.target / "chromedriver.exe"))
+            self.assertEqual(options["env"]["RAILWATCH_CLEANUP_DRIVER"], str(self.target / "msedgedriver.exe"))
             run.side_effect = subprocess.TimeoutExpired("powershell", 25)
             with self.assertRaisesRegex(RuntimeError, "尚未删除数据"):
                 release_orphan_browsers(self.target)
@@ -165,15 +165,15 @@ function Stop-Process {
     $script:rows = @($script:rows | Where-Object { $_.ProcessId -ne $Id })
 }
 '''
-        profile = str(target / "chrome_profile_12306")
-        driver = str(target / "chromedriver.exe")
+        profile = str(target / "edge_profile_12306")
+        driver = str(target / "msedgedriver.exe")
         def row(pid, parent, name, exe="", cmd="", created=2):
             return dict(ProcessId=pid, ParentProcessId=parent, Name=name, ExecutablePath=exe, CommandLine=cmd, CreationDate=created)
-        rows = [row(11, 999, "chromedriver.exe", driver),
-                row(12, 11, "chrome.exe", cmd=f'chrome "--user-data-dir={profile}"'),
-                row(13, 12, "chrome.exe"),
-                row(21, 999, "chrome.exe", cmd=f'chrome "--user-data-dir={profile}-other"'),
-                row(22, 999, "chromedriver.exe", driver + ".other")]
+        rows = [row(11, 999, "msedgedriver.exe", driver),
+                row(12, 11, "msedge.exe", cmd=f'chrome "--user-data-dir={profile}"'),
+                row(13, 12, "msedge.exe"),
+                row(21, 999, "msedge.exe", cmd=f'chrome "--user-data-dir={profile}-other"'),
+                row(22, 999, "msedgedriver.exe", driver + ".other")]
         env = {**os.environ, "RAILWATCH_TEST_PROCESSES": json.dumps(rows), "RAILWATCH_CLEANUP_PROFILE": profile,
                "RAILWATCH_CLEANUP_DRIVER": driver, "RAILWATCH_CLEANUP_OWNER": "1", "RAILWATCH_CLEANUP_OWNED_DRIVER": "0"}
         result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", prefix + WINDOWS_CLEANUP],

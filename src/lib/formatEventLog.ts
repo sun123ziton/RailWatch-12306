@@ -40,7 +40,7 @@ const categories: Array<[RegExp, string]> = [
   [/定时|起售|开售|冲刺/, "定时"],
   [/监控|命中|目标车次|目标席别|自动提交|自动候补/, "监控"],
   [/查询|余票|车次|刷新/, "查询"],
-  [/Chrome|浏览器|[Dd]river|Python|Selenium|环境|平台|用户数据目录|设备指纹/, "环境"],
+  [/Edge|浏览器|[Dd]river|Python|Selenium|环境|平台|用户数据目录|设备指纹/, "环境"],
   [/设置|配置|偏好|路线|收藏/, "设置"],
   [/更新|版本|安装/, "更新"],
   [/导出|日志|事件/, "日志"],
@@ -69,10 +69,10 @@ const emojiPrefix = /^[\s\u2600-\u27BF\u{1F300}-\u{1FAFF}]+\s*/u;
 const technicalDetailPatterns = [
   /^Python \d/,
   /^平台 /,
-  /^Chrome 版本/,
-  /^ChromeDriver 已找到/,
-  /^未找到 ChromeDriver/,
-  /^使用本地 ChromeDriver/,
+  /^Edge 版本/,
+  /^EdgeDriver 已找到/,
+  /^未找到 EdgeDriver/,
+  /^使用本地 EdgeDriver/,
   /^undetected-chromedriver 版本/,
   /^用户数据目录/,
   /^已加载设备指纹/,
@@ -124,9 +124,9 @@ const titleOverrides: Array<{ pattern: RegExp; title: string; detail?: (message:
     detail: (message) => message,
   },
   {
-    pattern: /^ChromeDriver 下载完成/,
+    pattern: /^EdgeDriver 下载完成/,
     title: "驱动更新",
-    detail: (message) => message.replace(/^ChromeDriver 下载完成[，,]?/, "").trim() || "可以运行环境检查",
+    detail: (message) => message.replace(/^EdgeDriver 下载完成[，,]?/, "").trim() || "可以运行环境检查",
   },
 ];
 
