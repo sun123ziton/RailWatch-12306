@@ -738,7 +738,7 @@ test("macOS gets an edit menu, a PNG icon and release-page-only updates", async 
   expect(harness.windowOptions.icon).toMatch(/icon\.png$/);
   expect(harness.autoUpdater.autoDownload).toBe(false);
   expect(harness.updaterOptions.installMode).toBe("manual");
-  expect(harness.updaterOptions.releaseUrlFor("0.6.1")).toBe("https://github.com/shyrel666/RailWatch-12306/releases/tag/v0.6.1");
+  expect(harness.updaterOptions.releaseUrlFor("0.6.1")).toBe("https://github.com/sun123ziton/RailWatch-12306/releases/tag/v0.6.1");
   // Cmd+Q and the app menu's Quit reach before-quit, which keeps the safe exit path.
   const quitting = await exitAttempt();
   expect(quitting.preventDefault).toHaveBeenCalled();

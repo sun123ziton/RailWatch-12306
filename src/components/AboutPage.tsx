@@ -20,10 +20,10 @@ import type { AppInfo, UpdateRuntimeState } from "../types";
 import { BrandWordmark } from "./BrandWordmark";
 import { UpdateStatusControl } from "./UpdateStatusControl";
 
-const REPO_URL = "https://github.com/shyrel666/RailWatch-12306";
+const REPO_URL = "https://github.com/sun123ziton/RailWatch-12306";
 
 const PROJECT_LINKS: { label: string; detail: string; url: string; icon: LucideIcon }[] = [
-  { label: "发布与下载", detail: "Windows 与 macOS 安装包", url: `${REPO_URL}/releases`, icon: Download },
+  { label: "发布与下载", detail: "查看此版本的安装包", url: `${REPO_URL}/releases`, icon: Download },
   { label: "问题反馈", detail: "报告问题或提出建议", url: `${REPO_URL}/issues`, icon: MessageSquareWarning },
   { label: "更新日志", detail: "每个版本的变化", url: `${REPO_URL}/blob/main/CHANGELOG.md`, icon: History },
   { label: "MIT 许可证", detail: "开源许可条款", url: `${REPO_URL}/blob/main/LICENSE`, icon: Scale },

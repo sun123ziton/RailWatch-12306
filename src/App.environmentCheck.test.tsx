@@ -38,7 +38,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   emitBridgeEvent = null;
   checkEnvironment.mockReset().mockResolvedValue({ ...defaultStatus, environment_ready: true });
-  downloadChromeDriver.mockReset().mockResolvedValue({ chromedriver_path: "driver", chrome_version: "Chrome 158" });
+  downloadChromeDriver.mockReset().mockResolvedValue({ chromedriver_path: "driver", chrome_version: "Edge 158" });
   getRuntimeInfo.mockReset().mockResolvedValue(defaultRuntimeInfo);
   loadTripState.mockReset().mockResolvedValue({
     saved_config: defaultConfig, saved_at: null,
@@ -266,7 +266,7 @@ test("environment download progress can be minimized and reopened after changing
   const started_at = Date.now() / 1000;
   act(() => emitBridgeEvent?.({ event: "environmentProgress", payload: {
     operation: "checkEnvironment", status: "running", stage: "downloading", started_at, updated_at: started_at,
-    message: "正在下载 ChromeDriver", source: "npmmirror 镜像", downloaded_bytes: 5242880,
+    message: "正在下载 EdgeDriver", source: "npmmirror 镜像", downloaded_bytes: 5242880,
     total_bytes: 10485760, bytes_per_second: 1048576, eta_seconds: 5,
   } }));
   expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("50");
@@ -281,7 +281,7 @@ test("environment download progress can be minimized and reopened after changing
   expect(screen.getByRole("dialog", { name: "环境检查" })).toBeTruthy();
   expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("50");
   expect(checkEnvironment).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("button", { name: "下载 ChromeDriver" }).hasAttribute("disabled")).toBe(true);
+  expect(screen.getByRole("button", { name: "下载 EdgeDriver" }).hasAttribute("disabled")).toBe(true);
   await act(async () => { finish({ ...defaultStatus, environment_ready: true }); });
   expect(railwatchStore.getState().environmentProgress?.status).toBe("success");
   expect(screen.getByRole("dialog", { name: "环境检查" })).toBeTruthy();
@@ -293,8 +293,8 @@ test("manual driver download owns the same progress dialog and cannot overlap a 
   downloadChromeDriver.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
   await openApp();
   act(() => railwatchStore.getState().setActivePage("系统设置"));
-  fireEvent.click(screen.getByRole("button", { name: "下载 ChromeDriver" }));
-  expect(screen.getByRole("dialog", { name: "下载 ChromeDriver" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "下载 EdgeDriver" }));
+  expect(screen.getByRole("dialog", { name: "下载 EdgeDriver" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "检查环境" }).hasAttribute("disabled")).toBe(true);
   act(() => emitBridgeEvent?.({ event: "environmentProgress", payload: {
     operation: "downloadChromeDriver", status: "error", stage: "error",
@@ -327,19 +327,19 @@ test("a minimized driver download reports completion without reopening the dialo
   downloadChromeDriver.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
   await openApp();
   act(() => railwatchStore.getState().setActivePage("系统设置"));
-  fireEvent.click(screen.getByRole("button", { name: "下载 ChromeDriver" }));
+  fireEvent.click(screen.getByRole("button", { name: "下载 EdgeDriver" }));
   fireEvent.click(screen.getByRole("button", { name: "收起" }));
   act(() => railwatchStore.getState().setActivePage("仪表盘"));
-  await act(async () => { finish({ chromedriver_path: "driver", chrome_version: "Chrome 158" }); });
+  await act(async () => { finish({ chromedriver_path: "driver", chrome_version: "Edge 158" }); });
   expect(railwatchStore.getState().environmentProgressVisible).toBe(false);
   expect(railwatchStore.getState().environmentProgress?.status).toBe("success");
-  expect(screen.getByText("ChromeDriver 已安装，可以检查运行环境。").closest(".ant-message-notice")).toBeTruthy();
+  expect(screen.getByText("EdgeDriver 已安装，可以检查运行环境。").closest(".ant-message-notice")).toBeTruthy();
   checkEnvironment.mockImplementation(() => new Promise(() => undefined));
   act(() => railwatchStore.getState().setActivePage("系统设置"));
   fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
   await advance(1600);
   // JSDOM does not dispatch the CSS animation end; destruction starts its exit now.
-  expect(screen.getByText("ChromeDriver 已安装，可以检查运行环境。").closest('[class*="-leave"]')).toBeTruthy();
+  expect(screen.getByText("EdgeDriver 已安装，可以检查运行环境。").closest('[class*="-leave"]')).toBeTruthy();
 });
 
 test("starting another environment operation clears the previous success notice immediately", async () => {

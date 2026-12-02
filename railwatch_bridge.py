@@ -2707,7 +2707,7 @@ class RailWatchBridge:
         if result == "expired" or self._keep_alive_unknown_count >= 3:
             self.state = replace(self.state, login_ready=False)
             if result != previous or self._keep_alive_unknown_count == 3:
-                message = ("请在工具打开的 12306 窗口登录，回到设置点击「检查登录」，再手动启动监控。"
+                message = ("登录已失效。请在工具打开的 12306 窗口登录，回到设置点击「检查登录」，再手动启动监控。"
                            if result == "expired" else "连续三次无法确认登录状态，请检查浏览器和网络后手动启动。")
                 self._handle_human_action({"kind": "login", "title": "需要检查登录", "message": message})
         elif result == "ok":
@@ -2963,11 +2963,6 @@ $targets.Count
             "profile.password_manager_enabled": False,
         })
         try:
-            from anti_detect import apply_chrome_launch_hardening
-            apply_chrome_launch_hardening(options)
-        except Exception as harden_exc:
-            self.log(f"启动硬化未应用（继续使用默认 Edge 选项）: {harden_exc}", "WARN")
-        try:
             driver = self._launch_chrome(options)
         except Exception as exc:
             if not self._is_profile_locked_start(exc):
@@ -2977,14 +2972,6 @@ $targets.Count
             self._terminate_profile_chrome()
             time.sleep(0.5)
             driver = self._launch_chrome(options)
-        try:
-            from anti_detect import inject_automation_hygiene
-            if inject_automation_hygiene(driver):
-                self.log("已安装浏览器环境稳定脚本。")
-            else:
-                self.log("浏览器环境稳定脚本未注入，不影响主流程。", "WARN")
-        except Exception as hygiene_exc:
-            self.log(f"浏览器环境稳定脚本跳过: {hygiene_exc}", "WARN")
         # Bound a disconnected driver's transport as well as page/script waits.
         driver.command_executor.client_config.timeout = 35
         if not test_only:

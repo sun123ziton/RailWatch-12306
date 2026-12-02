@@ -64,8 +64,8 @@ describe("macOS DMG & Rosetta update display helpers", () => {
         releaseName: "1.0.8",
         releaseNotes: "",
         publishedAt: "",
-        releaseUrl: "https://github.com/shyrel666/RailWatch-12306/releases/tag/v1.0.8",
-        downloadUrl: "https://github.com/shyrel666/RailWatch-12306/releases/download/v1.0.8/RailWatch-12306-1.0.8-arm64.dmg",
+        releaseUrl: "https://github.com/sun123ziton/RailWatch-12306/releases/tag/v1.0.8",
+        downloadUrl: "https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.0.8/RailWatch-12306-1.0.8-arm64.dmg",
         targetArch: "arm64",
         assets: [],
         source: "updater",
@@ -77,7 +77,7 @@ describe("macOS DMG & Rosetta update display helpers", () => {
     expect(getUpdateStatusLabel(manualDirectState)).toContain("可直接下载 macOS (Apple Silicon (arm64)) 安装包");
     expect(getUpdateFacts(manualDirectState)).toEqual([{ label: "安装包", value: "100.0 MB" }]);
     expect(resolveNativeArm64DownloadUrl(manualDirectState)).toBe(
-      "https://github.com/shyrel666/RailWatch-12306/releases/download/v1.0.8/RailWatch-12306-1.0.8-arm64.dmg",
+      "https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.0.8/RailWatch-12306-1.0.8-arm64.dmg",
     );
 
     const idleState: UpdateRuntimeState = { phase: "idle", currentVersion: "1.0.8", installMode: "manual" };
@@ -90,7 +90,7 @@ describe("macOS DMG & Rosetta update display helpers", () => {
             ...manualDirectState.result,
             targetArch: "x64",
             downloadUrl:
-              "https://github.com/shyrel666/RailWatch-12306/releases/download/v1.0.8/RailWatch-12306-1.0.8-x64.dmg",
+              "https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.0.8/RailWatch-12306-1.0.8-x64.dmg",
           }
         : manualDirectState.result,
     };

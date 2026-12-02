@@ -203,7 +203,7 @@ describe("ShellLayout update control", () => {
 
   test("opens the macOS release page only from the manual-update panel action", async () => {
     const user = userEvent.setup();
-    const releaseUrl = "https://github.com/shyrel666/RailWatch-12306/releases/tag/v1.2.0";
+    const releaseUrl = "https://github.com/sun123ziton/RailWatch-12306/releases/tag/v1.2.0";
     mockState({
       phase: "available", currentVersion: "0.1.0", latestVersion: "1.2.0", installMode: "manual",
       result: { ok: true, currentVersion: "0.1.0", latestVersion: "1.2.0", hasUpdate: true, releaseName: "1.2.0",

@@ -116,9 +116,9 @@ export function dashboardAction(
     };
   if (!tripValid || !status.query_ready)
     return {
-      title: tripValid ? "查询这趟行程的余票" : "完善你的行程",
-      description: "填好出发站、到达站和乘车日期，点击「查询余票」查看结果。",
-      label: tripValid ? "去查余票" : "填写行程",
+      title: tripValid ? "核对你的行程" : "完善你的行程",
+      description: "选好路线、乘车人和购票方式，核对后即可开始监控。",
+      label: tripValid ? "设置行程" : "填写行程",
       page: "行程设置",
       section: "trip-basics",
       tone: "normal",

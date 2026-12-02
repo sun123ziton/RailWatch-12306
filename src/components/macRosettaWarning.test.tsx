@@ -11,8 +11,8 @@ import { AboutPage } from "./AboutPage";
 import { UpdateStatusControl } from "./UpdateStatusControl";
 
 const ARM64_DMG_URL =
-  "https://github.com/shyrel666/RailWatch-12306/releases/download/v1.0.8/RailWatch-12306-1.0.8-arm64.dmg";
-const RELEASE_TAG_URL = "https://github.com/shyrel666/RailWatch-12306/releases/tag/v1.0.8";
+  "https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.0.8/RailWatch-12306-1.0.8-arm64.dmg";
+const RELEASE_TAG_URL = "https://github.com/sun123ziton/RailWatch-12306/releases/tag/v1.0.8";
 
 function rosettaAppInfo(overrides: Partial<AppInfo> = {}): AppInfo {
   return {

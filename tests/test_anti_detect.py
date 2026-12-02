@@ -5,8 +5,6 @@ import anti_detect
 from anti_detect import (
     AdaptiveRateLimiter,
     RailDeviceIdProtector,
-    apply_chrome_launch_hardening,
-    build_automation_hygiene_script,
 )
 
 ANTI_DETECT_PATH = Path(__file__).resolve().parents[1] / "anti_detect.py"
@@ -64,36 +62,6 @@ class AntiDetectTests(unittest.TestCase):
         self.assertNotIn("TLS 指纹优化", header)
         self.assertIn("风险控制", header)
         self.assertIn("不绕过登录、验证码、订单确认、支付或网站规则", header)
-
-    def test_apply_chrome_launch_hardening_sets_automation_hygiene_only(self):
-        class FakeOptions:
-            def __init__(self):
-                self.arguments = []
-                self.experimental = {}
-
-            def add_argument(self, value):
-                self.arguments.append(value)
-
-            def add_experimental_option(self, key, value):
-                self.experimental[key] = value
-
-        options = FakeOptions()
-        apply_chrome_launch_hardening(options)
-
-        self.assertIn("--disable-blink-features=AutomationControlled", options.arguments)
-        self.assertIn("enable-automation", options.experimental["excludeSwitches"])
-        self.assertIs(options.experimental["useAutomationExtension"], False)
-        self.assertEqual(options.arguments, ["--disable-blink-features=AutomationControlled"])
-
-    def test_automation_hygiene_script_avoids_fingerprint_spoofing(self):
-        script = build_automation_hygiene_script()
-
-        self.assertIn("webdriver", script)
-        self.assertIn("cdc_", script)
-        self.assertNotIn("toDataURL", script)
-        self.assertNotIn("WebGLRenderingContext", script)
-        self.assertNotIn("devicePixelRatio", script)
-        self.assertNotIn("hardwareConcurrency", script)
 
     def test_rate_limiter_consumes_risk_alert_once(self):
         limiter = AdaptiveRateLimiter(5, 3, 30, log_callback=lambda _: None)

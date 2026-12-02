@@ -1,12 +1,8 @@
 """
 RailWatch browser environment and risk-control helpers.
 
-Everything here is wired into the desktop path:
-1. Launch hygiene (RailWatchBridge._ensure_driver): disable casual
-   ChromeDriver automation switches only.
-2. Minimal new-document script that clears navigator.webdriver / cdc_ keys.
-3. RAIL_DEVICEID consistency observation (read-only, never rewrites cookies).
-4. Adaptive query pacing and jittered intervals (TicketMonitor).
+The Edge session uses standard WebDriver settings. This module observes device cookies
+and slows queries after service warnings.
 
 The browser keeps its real user agent, screen, timezone, canvas and WebGL.
 This module does not bypass login, captcha, order confirmation, payment, website
@@ -24,57 +20,6 @@ import math
 from typing import Optional, Callable
 
 from railwatch_config_contract import redact_sensitive_text
-
-
-def apply_chrome_launch_hardening(options) -> None:
-    """Low-risk Chrome launch flags used by the desktop path.
-
-    Only removes casual automation switches. Does not spoof UA, screen, WebGL,
-    or canvas: those create inconsistent signals and can break official pages.
-    """
-    options.add_argument("--disable-blink-features=AutomationControlled")
-    options.add_experimental_option("excludeSwitches", ["enable-automation", "enable-logging"])
-    options.add_experimental_option("useAutomationExtension", False)
-
-
-def build_automation_hygiene_script() -> str:
-    """Minimal new-document script: hide chromedriver tells only.
-
-    Intentionally does NOT overwrite screen, WebGL, canvas, timezone or UA.
-    """
-    return r"""
-(() => {
-  try {
-    Object.defineProperty(Navigator.prototype, 'webdriver', {
-      get: () => undefined,
-      configurable: true,
-    });
-  } catch (_) {}
-  try {
-    if (navigator.webdriver) {
-      Object.defineProperty(navigator, 'webdriver', { get: () => undefined, configurable: true });
-    }
-  } catch (_) {}
-  try {
-    for (const key of Object.getOwnPropertyNames(window)) {
-      if (/^cdc_/i.test(key)) {
-        try { delete window[key]; } catch (_) {}
-      }
-    }
-  } catch (_) {}
-})();
-"""
-
-
-def inject_automation_hygiene(driver) -> bool:
-    """Install the hygiene script for subsequent navigations. Best effort."""
-    try:
-        driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {
-            "source": build_automation_hygiene_script(),
-        })
-        return True
-    except Exception:
-        return False
 
 
 class RailDeviceIdProtector:

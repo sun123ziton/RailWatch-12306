@@ -246,7 +246,7 @@ export function createRailWatchStore() {
     beginEnvironmentOperation: operation => {
       const now = Date.now() / 1000;
       set({ environmentProgress: { operation, status: "running", started_at: now, updated_at: now,
-        stage: "checking", message: operation === "checkEnvironment" ? "正在检查本机运行环境…" : "正在查找匹配的 ChromeDriver…" },
+        stage: "checking", message: operation === "checkEnvironment" ? "正在检查本机运行环境…" : "正在查找匹配的 EdgeDriver…" },
         environmentProgressVisible: true });
     },
     applyEnvironmentProgress: progress => {
@@ -260,7 +260,7 @@ export function createRailWatchStore() {
       if (!current || current.operation !== operation || current.status !== "running") return;
       set({ environmentProgress: { operation, started_at: current.started_at, updated_at: Date.now() / 1000,
         status: error ? "error" : "success", stage: error ? "error" : "complete",
-        message: error || (operation === "checkEnvironment" ? "运行环境已就绪，可以继续登录。" : "ChromeDriver 已安装，可以检查运行环境。") } });
+        message: error || (operation === "checkEnvironment" ? "运行环境已就绪，可以继续登录。" : "EdgeDriver 已安装，可以检查运行环境。") } });
     },
     setEnvironmentProgressVisible: environmentProgressVisible => set({ environmentProgressVisible }),
     rehearsalEnabled: false,

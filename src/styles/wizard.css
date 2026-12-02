@@ -95,9 +95,32 @@
   display: none !important;
 }
 
-.trip-setup-card[data-step="1"] .trip-basics-body,
-.trip-setup-card[data-step="2"] .trip-basics-body {
-  min-height: 360px;
+.trip-setup-card[data-step] .trip-setup-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.trip-setup-card[data-step="3"] .edit-choices {
+  display: block;
+}
+
+.trip-setup-card[data-step="3"] .edit-choices .wizard-pane-2 {
+  display: block !important;
+}
+
+.trip-setup-card[data-step="3"] .trip-strategy-sections {
+  order: -1;
+}
+
+.trip-choice-correction {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trip-wizard-step:disabled {
+  cursor: default;
+  opacity: .65;
 }
 
 .trip-setup-card[data-step="1"] .trip-route-hero,

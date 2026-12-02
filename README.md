@@ -1,4 +1,4 @@
-> 本仓库是 [shyrel666/RailWatch-12306](https://github.com/shyrel666/RailWatch-12306) 的 Edge 改版，保留原作者许可。已验证 Windows 上的 Edge 环境检查和 12306 登录页打开。首次使用 Edge 需重新登录。当前仓库尚未发布新版安装包，源码启动见 CONTRIBUTING.md；构建后可双击「创建桌面快捷方式.cmd」生成桌面入口。
+> 本仓库基于 [RailWatch 12306](https://github.com/shyrel666/RailWatch-12306) 改造，使用 Edge 登录并保留原作者 [MIT 许可证](LICENSE)。
 
 <div align="center">
   <img src="assets/images/icon.png" alt="RailWatch 12306 Logo" width="96" height="96">
@@ -6,14 +6,14 @@
   <p><strong>本地运行的 12306 购票助手</strong></p>
   <p>准点起售 · 自动提交 · 自动候补 · 订单跟踪</p>
   <p>
-    <a href="https://github.com/sun123ziton/RailWatch-12306/releases/latest"><img src="https://img.shields.io/github/v/release/sun123ziton/RailWatch-12306?style=flat-square&label=release&color=4c6ef5" alt="Latest release"></a>
+    <a href="https://github.com/sun123ziton/RailWatch-12306/releases"><img src="https://img.shields.io/github/v/release/sun123ziton/RailWatch-12306?include_prereleases&style=flat-square&label=release&color=4c6ef5" alt="最新下载版本"></a>
     <a href="https://github.com/sun123ziton/RailWatch-12306/releases"><img src="https://img.shields.io/github/downloads/sun123ziton/RailWatch-12306/total?style=flat-square&color=2f9e44" alt="Downloads"></a>
-    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-495057?style=flat-square" alt="Platform: Windows | macOS">
+    <img src="https://img.shields.io/badge/download-Windows%20x64-495057?style=flat-square" alt="安装包平台为 Windows x64">
     <a href="LICENSE"><img src="https://img.shields.io/github/license/sun123ziton/RailWatch-12306?style=flat-square&color=868e96" alt="License"></a>
     <a href="https://github.com/sun123ziton/RailWatch-12306/stargazers"><img src="https://img.shields.io/github/stars/sun123ziton/RailWatch-12306?style=flat-square&color=f59f00" alt="GitHub stars"></a>
   </p>
   <p>
-    <a href="https://github.com/sun123ziton/RailWatch-12306/releases/latest"><strong>下载最新版</strong></a> ·
+    <a href="https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.0/RailWatch-12306-1.2.0-x64.exe"><strong>下载 Windows 64 位安装包</strong></a> ·
     <a href="#quick-start">三步开始</a> ·
     <a href="#screenshots">界面预览</a> ·
     <a href="#faq">常见问题</a> ·
@@ -35,7 +35,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>一次配置，随时复用</h3>
-      路线、最多 5 个自定义出发日期、车次、席别和乘客一页填完。草稿自动保存，支持路线收藏和行程方案管理，并可导入和导出脱敏备份。
+      分步选择路线、最多 5 个出发日期、车次、席别和乘客。草稿自动保存，支持路线收藏和行程方案管理，并可导入和导出脱敏备份。
     </td>
     <td width="50%" valign="top">
       <h3>准点起售</h3>
@@ -77,7 +77,7 @@
 
 <a id="screenshots"></a>
 
-## 界面预览
+## 界面预览（v1.1.0）
 
 <table>
   <tr>
@@ -100,39 +100,15 @@
 
 ## 下载安装
 
-前往 [Releases](https://github.com/sun123ziton/RailWatch-12306/releases/latest) 下载安装包。安装包已内置运行环境，只需额外安装 **Microsoft Edge**。
-
-| 平台 | 安装包 | 更新方式 |
-| --- | --- | --- |
-| Windows 10/11 | `RailWatch-12306-<版本>-x64.exe` | 应用内自动下载，点击「立即重启安装」 |
-| macOS 12+（Apple 芯片） | `RailWatch-12306-<版本>-arm64.dmg` | 应用内提示新版本，点击「前往下载」 |
-| macOS 12+（Intel 芯片） | `RailWatch-12306-<版本>-x64.dmg` | 同上 |
-
-<details>
-<summary><b>macOS 安装说明</b></summary>
-
-<br>
-
-1. **选择版本**：「苹果菜单 → 关于本机」中芯片为 Apple M 系列选 `arm64.dmg`，Intel 选 `x64.dmg`。
-2. **安装**：打开 DMG，把 RailWatch 12306 拖入「应用程序」。
-3. **首次打开**：安装包暂未经 Apple 公证，系统会提示无法验证开发者。先尝试打开一次，再到「系统设置 → 隐私与安全性」点击「仍要打开」；也可以在终端执行：
-
-   ```bash
-   xattr -dr com.apple.quarantine "/Applications/RailWatch 12306.app"
-   ```
-
-4. **钥匙串授权**：通知渠道的密钥保存在系统钥匙串中。升级后首次启动可能弹出授权框（发起程序为 `railwatch_runtime`），选择「始终允许」即可。
-5. **升级**：下载新的 DMG 覆盖安装，配置和订单记录会保留。
-
-</details>
+**[下载 Windows 10/11 x64 安装包（v1.2.0）](https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.0/RailWatch-12306-1.2.0-x64.exe)**。双击下载的安装包，安装后从桌面「12306 智能抢票」打开。已内置运行环境，使用前请安装 Microsoft Edge。首次检查环境需要联网下载驱动。
 
 <a id="quick-start"></a>
 
 ## 三步开始
 
-1. **准备环境**：打开「系统设置」，点击「检查环境」，再点击「打开登录」在 12306 官方页面登录。
-2. **填写行程**：在「行程设置」中选择路线、日期、车次、席别和乘客，点击「查询余票」确认结果。需要抢起售票时，在「定时启动」中一键套用起售时间。
-3. **开始监控**：按需开启自动提交或自动候补，然后在「购票监控」中点击「启动监控」。收到提醒后，到官方页面完成支付即可。
+1. 点击「检查环境」，完成后点「打开登录」。在 Edge 的 12306 官网登录后，回到软件点「检查登录」，再点「填写行程」。
+2. 选择路线、日期、车次、席别和乘车人。在「怎么抢」中选择立即或定时开始。有票自动提交与无票自动候补可以同时开启。两个都关时只查询和提醒。
+3. 在「核对开始」确认行程，点「开始监控」。软件会先保存，再打开监控页。订单进展在「订单中心」查看，付款在 12306 官网完成。
 
 <a id="faq"></a>
 

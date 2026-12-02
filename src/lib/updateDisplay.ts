@@ -1,7 +1,7 @@
 import type { BoardTone } from "../components/DepartureBoard";
 import type { AppInfo, MacArch, UpdateRuntimeState } from "../types";
 
-export const LATEST_MAC_RELEASE_URL = "https://github.com/shyrel666/RailWatch-12306/releases/latest";
+export const LATEST_MAC_RELEASE_URL = "https://github.com/sun123ziton/RailWatch-12306/releases/latest";
 
 export type UpdateSignal = { tone: BoardTone; live: boolean };
 export type UpdateFact = { label: string; value: string };

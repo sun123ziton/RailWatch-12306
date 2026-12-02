@@ -84,7 +84,7 @@ class EnvironmentProgressTests(unittest.TestCase):
                 patch("railwatch_bridge.detect_chrome_version", return_value=None):
             self.assertEqual(self.bridge.download_chromedriver()["chrome_version"], "")
         self.assertEqual(self.progress()[-1]["status"], "error")
-        self.assertIn("请先安装 Chrome", self.progress()[-1]["message"])
+        self.assertIn("请先安装 Edge", self.progress()[-1]["message"])
 
 
 if __name__ == "__main__":

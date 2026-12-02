@@ -39,7 +39,7 @@ export type UpdateCheckFailure = {
 
 export type UpdateCheckResult = UpdateCheckSuccess | UpdateCheckFailure;
 
-const RELEASE_OWNER = "shyrel666";
+const RELEASE_OWNER = "sun123ziton";
 const RELEASE_REPO = "RailWatch-12306";
 export const LATEST_RELEASE_URL = `https://github.com/${RELEASE_OWNER}/${RELEASE_REPO}/releases/latest`;
 

@@ -110,7 +110,7 @@ class DeviceTrackerWiringReviewTests(unittest.TestCase):
             bridge = RailWatchBridge(directory, event_callback=events.append)
             driver = Mock()
             driver.get_cookies.return_value = [{"name": "RAIL_DEVICEID", "value": "initial-device-secret"}]
-            with patch.object(bridge, "_ensure_matching_chromedriver"), patch("railwatch_bridge.webdriver.Chrome", return_value=driver):
+            with patch.object(bridge, "_ensure_matching_chromedriver"), patch("railwatch_bridge.webdriver.Edge", return_value=driver):
                 bridge._ensure_driver()
             self.assertIsNotNone(bridge.device_id_protector)
             self.assertIs(bridge.device_id_protector.driver, driver)
@@ -139,7 +139,7 @@ class DeviceTrackerWiringReviewTests(unittest.TestCase):
             bridge = RailWatchBridge(directory)
             bridge.driver = active = Mock()
             bridge.device_id_protector = tracker = Mock()
-            with patch.object(bridge, "_ensure_matching_chromedriver"), patch("railwatch_bridge.webdriver.Chrome", return_value=Mock()):
+            with patch.object(bridge, "_ensure_matching_chromedriver"), patch("railwatch_bridge.webdriver.Edge", return_value=Mock()):
                 bridge._ensure_driver(test_only=True)
             self.assertIs(bridge.driver, active)
             self.assertIs(bridge.device_id_protector, tracker)

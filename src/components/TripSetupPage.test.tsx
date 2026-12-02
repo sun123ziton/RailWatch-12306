@@ -304,7 +304,7 @@ test("the preset dialog closes on an outside click or Escape", async () => {
   const trigger = screen.getByRole("button", { name: "行程方案" });
   await user.click(trigger);
   expect(screen.getByRole("dialog", { name: "行程方案" })).toBeTruthy();
-  await user.click(screen.getByRole("heading", { name: "路线与乘客" }));
+  await user.click(screen.getByRole("heading", { name: "路线与日期" }));
   expect(screen.queryByRole("dialog", { name: "行程方案" })).toBeNull();
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   await user.click(trigger);
@@ -511,7 +511,7 @@ describe("TripSetupPage", () => {
 
   test("walks through four steps and starts monitoring from the review step", async () => {
     const user = userEvent.setup();
-    const runCommand = vi.fn(async () => undefined) as CommandRunner;
+    const runCommand = vi.fn(async (command: string) => command === "saveConfig" ? defaultConfig : { monitoring: true }) as CommandRunner;
     railwatchStore.setState({ config: { ...defaultConfig, date: isoDaysFromToday(3) } });
     const view = render(<TripSetupPage busy={null} confirm={async () => true} runCommand={runCommand} />);
     const card = document.querySelector<HTMLElement>(".trip-setup-card")!;
@@ -528,7 +528,21 @@ describe("TripSetupPage", () => {
       config: expect.objectContaining({ date: isoDaysFromToday(3) }),
       expected_dates: [isoDaysFromToday(3)],
     }, "监控已启动");
+    expect(vi.mocked(runCommand).mock.calls.map(([name]) => name).slice(-2)).toEqual(["saveConfig", "startMonitor"]);
+    expect(railwatchStore.getState().activePage).toBe("购票监控");
     view.unmount();
+  });
+
+  test("stays on review when saving the trip fails", async () => {
+    const runCommand = vi.fn(async () => undefined) as CommandRunner;
+    railwatchStore.setState({ config: { ...defaultConfig, date: isoDaysFromToday(2) } });
+    render(<TripSetupPage busy={null} confirm={async () => true} runCommand={runCommand} />);
+    await userEvent.click(screen.getByRole("button", { name: /核对开始/ }));
+    await userEvent.click(screen.getByRole("button", { name: "开始监控" }));
+    const commands = vi.mocked(runCommand).mock.calls.map(([name]) => name);
+    expect(commands).toContain("saveConfig");
+    expect(commands).not.toContain("startMonitor");
+    expect(railwatchStore.getState().activePage).toBe("行程设置");
   });
 
   test("waitlist activation opens configuration and only the waitlist exposes its button", async () => {
@@ -870,7 +884,7 @@ describe("TripSetupPage", () => {
       <TripSetupPage busy={null} confirm={confirm} runCommand={runCommand} />,
     );
 
-    expect(screen.getByRole("heading", { name: "路线与乘客" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "路线与日期" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "恢复上次保存" })).toBeTruthy();
     expect(screen.getByLabelText("出发站")).toBeTruthy();
     expect(screen.getByLabelText("到达站")).toBeTruthy();

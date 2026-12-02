@@ -146,6 +146,27 @@ def main(executable: Path, non_ascii: bool = False):
                 assert "task" in runtime["state"]
                 assert os.path.realpath(runtime["data_dir"]).startswith(tmp), runtime["data_dir"]
                 assert evaluate("window.railwatch.command('stopMonitor').then(s => s.monitoring)") is False
+                evaluate("[...document.querySelectorAll('.nav-item')].find(b => b.textContent.includes('行程设置')).click()")
+                for _ in range(50):
+                    if evaluate("document.querySelector('.trip-setup-card')?.dataset.step === '1'"):
+                        break
+                    time.sleep(0.1)
+                for step in range(1, 5):
+                    assert evaluate("document.querySelector('.trip-setup-card').dataset.step") == str(step)
+                    assert evaluate(f"document.querySelector('.wizard-pane-{step}').getBoundingClientRect().width") > 0
+                    width_ratio = evaluate("""(() => {
+                        const grid = document.querySelector('.trip-setup-grid');
+                        const panel = [...grid.children].find(el => el.getBoundingClientRect().width > 0);
+                        return panel.getBoundingClientRect().width / grid.clientWidth;
+                    })()""")
+                    assert width_ratio > .9, (step, width_ratio)
+                    if step < 4:
+                        evaluate("[...document.querySelectorAll('.trip-footer-actions button')].find(b => b.textContent.includes('下一步')).click()")
+                        for _ in range(30):
+                            if evaluate("document.querySelector('.trip-setup-card').dataset.step") == str(step + 1):
+                                break
+                            time.sleep(0.1)
+                assert evaluate("document.querySelector('.trip-footer-actions .ant-btn-primary').textContent").strip() == "开始监控"
                 evaluate("[...document.querySelectorAll('.nav-item')].find(b => b.textContent.includes('购票监控')).click()")
                 # Initial trip loading can finish after the direct IPC checks.
                 for _ in range(50):

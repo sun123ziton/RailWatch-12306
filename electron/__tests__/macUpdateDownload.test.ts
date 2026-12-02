@@ -67,7 +67,7 @@ describe("macOS architecture & direct DMG download resolution", () => {
       arch: "x64",
     });
     expect(resolved.downloadUrl).toBe(
-      "https://github.com/shyrel666/RailWatch-12306/releases/download/v1.2.3/RailWatch-12306-1.2.3-x64.dmg",
+      "https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.3/RailWatch-12306-1.2.3-x64.dmg",
     );
     expect(resolved.targetArch).toBe("x64");
     expect(isAllowedExternalUrl(resolved.downloadUrl)).toBe(true);

@@ -9,7 +9,7 @@ import type { UpdateRuntimeState } from "../types";
 import { AboutPage } from "./AboutPage";
 import { ShellLayout } from "./Shell";
 
-const REPO_URL = "https://github.com/shyrel666/RailWatch-12306";
+const REPO_URL = "https://github.com/sun123ziton/RailWatch-12306";
 
 function renderPage() {
   return render(

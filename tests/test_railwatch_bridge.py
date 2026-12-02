@@ -1929,19 +1929,10 @@ class RailWatchBridgeContractTests(unittest.TestCase):
             self.assertIs(bridge._ensure_driver(), driver)
         self.assertTrue(any(value.startswith("--user-data-dir=") for value in chrome.call_args.kwargs["options"].arguments))
         self.assertEqual(driver.command_executor.client_config.timeout, 35)
-        # Launch hygiene only: no full fingerprint overwrite via execute_script.
         driver.execute_script.assert_not_called()
-        self.assertTrue(driver.execute_cdp_cmd.called)
-        command, payload = driver.execute_cdp_cmd.call_args[0]
-        self.assertEqual(command, "Page.addScriptToEvaluateOnNewDocument")
-        source = payload["source"]
-        self.assertIn("webdriver", source)
-        self.assertIn("cdc_", source)
-        self.assertNotIn("toDataURL", source)
-        self.assertNotIn("WebGLRenderingContext", source)
-        self.assertNotIn("devicePixelRatio", source)
-        self.assertIn("--disable-blink-features=AutomationControlled", options.arguments)
-        self.assertIn("enable-automation", options.experimental_options.get("excludeSwitches", []))
+        driver.execute_cdp_cmd.assert_not_called()
+        self.assertNotIn("excludeSwitches", options.experimental_options)
+        self.assertTrue(any("edge_profile_12306" in arg for arg in options.arguments))
 
     def test_runtime_process_outputs_utf8_json(self):
         # An actual pending order in the user's data directory is valid state;

@@ -40,7 +40,7 @@ describe("update controller", () => {
   let listeners: Set<(state: UpdateRuntimeState) => void>;
   const idle: UpdateRuntimeState = { phase: "idle", currentVersion: "0.7.0", installMode: "auto" };
   const downloaded: UpdateRuntimeState = { ...idle, phase: "downloaded", latestVersion: "0.7.1", downloadPercent: 100 };
-  const available = { ok: true as const, currentVersion: "0.7.0", latestVersion: "0.7.1", hasUpdate: true, releaseName: "0.7.1", releaseNotes: "- 修复状态同步", publishedAt: "", releaseUrl: "https://github.com/shyrel666/RailWatch-12306/releases/tag/v0.7.1", assets: [], source: "updater" as const };
+  const available = { ok: true as const, currentVersion: "0.7.0", latestVersion: "0.7.1", hasUpdate: true, releaseName: "0.7.1", releaseNotes: "- 修复状态同步", publishedAt: "", releaseUrl: "https://github.com/sun123ziton/RailWatch-12306/releases/tag/v0.7.1", assets: [], source: "updater" as const };
 
   beforeEach(() => {
     vi.restoreAllMocks();

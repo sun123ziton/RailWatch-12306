@@ -194,7 +194,7 @@ describe("updateManager", () => {
     expect(new Set(states)).toEqual(new Set(["manual"]));
     updater.emit("update-available", { version: "0.6.1" });
     const result = manager.getState().result;
-    expect(result?.ok && result.releaseUrl).toBe("https://github.com/shyrel666/RailWatch-12306/releases/tag/v0.6.1");
+    expect(result?.ok && result.releaseUrl).toBe("https://github.com/sun123ziton/RailWatch-12306/releases/tag/v0.6.1");
   });
 
   test("the default install mode is auto", () => {

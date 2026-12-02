@@ -6,7 +6,7 @@ describe("update publishing config", () => {
     const config = await readFile(new URL("../../electron-builder.yml", import.meta.url), "utf8");
 
     expect(config).toContain("provider: github");
-    expect(config).toContain("owner: shyrel666");
+    expect(config).toContain("owner: sun123ziton");
     expect(config).toContain("repo: RailWatch-12306");
     expect(config).toContain('artifactName: "RailWatch-12306-${version}-${arch}.${ext}"');
     expect(config).not.toContain("owner: railwatch");

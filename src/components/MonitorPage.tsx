@@ -458,7 +458,7 @@ export function MonitorPage({
             const current = queryTargets(state.config.train_code.toUpperCase());
             setConfig({ train_code: [...new Set([...current, ...trains])].join(", ") });
             setSelectionError("");
-            setActivePage("行程设置");
+            setActivePage("行程设置", "trip-trains");
           }} status={status}
           now={now / 1000} pending={manualPending} error={manualError} activeQuery={activeQuery} />
 

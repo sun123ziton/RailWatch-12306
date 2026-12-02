@@ -41,9 +41,9 @@ describe("ipcSecurity", () => {
   });
 
   test("opens only https GitHub links externally", () => {
-    expect(isAllowedExternalUrl("https://github.com/shyrel666/RailWatch-12306")).toBe(true);
-    expect(isAllowedExternalUrl("https://github.com/shyrel666/RailWatch-12306/releases")).toBe(true);
-    expect(isAllowedExternalUrl("http://github.com/shyrel666/RailWatch-12306")).toBe(false);
+    expect(isAllowedExternalUrl("https://github.com/sun123ziton/RailWatch-12306")).toBe(true);
+    expect(isAllowedExternalUrl("https://github.com/sun123ziton/RailWatch-12306/releases")).toBe(true);
+    expect(isAllowedExternalUrl("http://github.com/sun123ziton/RailWatch-12306")).toBe(false);
     expect(isAllowedExternalUrl("https://gist.github.com/example")).toBe(false);
     expect(isAllowedExternalUrl("https://github.com.evil.example/")).toBe(false);
     expect(isAllowedExternalUrl("file:///C:/Windows/System32/calc.exe")).toBe(false);
