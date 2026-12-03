@@ -13,7 +13,7 @@
     <a href="https://github.com/sun123ziton/RailWatch-12306/stargazers"><img src="https://img.shields.io/github/stars/sun123ziton/RailWatch-12306?style=flat-square&color=f59f00" alt="GitHub stars"></a>
   </p>
   <p>
-    <a href="https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.1/RailWatch-12306-1.2.1-x64.exe"><strong>下载 Windows 64 位安装包</strong></a> ·
+    <a href="https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.2/RailWatch-12306-1.2.1-x64.exe"><strong>下载 Windows 64 位安装包</strong></a> ·
     <a href="#quick-start">三步开始</a> ·
     <a href="#screenshots">界面预览</a> ·
     <a href="#faq">常见问题</a> ·
@@ -100,7 +100,7 @@
 
 ## 下载安装
 
-**[下载 Windows 10/11 x64 安装包（v1.2.1）](https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.1/RailWatch-12306-1.2.1-x64.exe)**。双击下载的安装包，安装后从桌面「12306 智能抢票」打开。已内置运行环境，使用前请安装 Microsoft Edge。首次检查环境需要联网下载驱动。
+**[下载 Windows 10/11 x64 安装包（v1.2.2）](https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.2/RailWatch-12306-1.2.1-x64.exe)**。双击下载的安装包，安装后从桌面「12306 智能抢票」打开。已内置运行环境，使用前请安装 Microsoft Edge。首次检查环境需要联网下载驱动。
 
 <a id="quick-start"></a>
 
