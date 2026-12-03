@@ -166,7 +166,7 @@ def main(executable: Path, non_ascii: bool = False):
                             if evaluate("document.querySelector('.trip-setup-card').dataset.step") == str(step + 1):
                                 break
                             time.sleep(0.1)
-                assert evaluate("document.querySelector('.trip-footer-actions .ant-btn-primary').textContent").strip() == "开始监控"
+                assert evaluate("document.querySelector('.trip-footer-actions .ant-btn-primary').textContent").strip() == "保存并开始监控"
                 evaluate("[...document.querySelectorAll('.nav-item')].find(b => b.textContent.includes('购票监控')).click()")
                 # Initial trip loading can finish after the direct IPC checks.
                 for _ in range(50):

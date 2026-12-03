@@ -442,7 +442,7 @@ export function SettingsPage({
               loading={checkingEnvironment}
               onClick={() => void runCommand("checkEnvironment")}
             >
-              检查环境
+              {environmentReady || loginReady ? "重新检查环境" : "检查环境"}
             </Button>
           }
         >

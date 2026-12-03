@@ -538,7 +538,7 @@ def automation_config_issue(config) -> Optional[str]:
         # Keep this order identical to src/lib/automationReadiness.ts; the
         # shared cases in tests/fixtures/automation-readiness-cases.json pin it.
         if not config.get("train_code", "").strip():
-            raise ValueError("自动化需要明确的目标车次，请在行程设置中选择车次。")
+            raise ValueError("自动化需要明确的目标车次，请在行程设置中填写或加入车次。")
         if not names:
             raise ValueError("自动化需要乘车人姓名，请在行程设置中添加乘客。")
         if len(names) != len(set(names)):

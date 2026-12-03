@@ -179,7 +179,7 @@ export function MonitorPage({
         (status.monitoring
           ? autoStopWaiting ? "监控将在定时开始查询前停止" : status.status_message
           : automationIssue ||
-            (canStart ? "行程已配置，可启动监控" : "请配置有效的行程日期"));
+            (canStart ? "行程已配置，可开始监控" : automationIssue || "请先完善行程设置，再开始监控"));
   const waiting = status.monitoring && status.task?.status === "waiting";
   const waitingForSale = waiting && !waitingCaption;
   const boardTone: BoardTone =
@@ -249,8 +249,8 @@ export function MonitorPage({
         ]}
         actions={
           <>
-            {!status.monitoring && !unresolvedOrder && automationIssue ? (
-              <Button onClick={() => setActivePage("行程设置", "trip-basics")}>完善自动化配置</Button>
+            {!status.monitoring && !unresolvedOrder && !canStart ? (
+              <Button onClick={() => setActivePage("行程设置", "trip-basics")}>去完善行程</Button>
             ) : null}
             {startError ? <span role="alert">{startError}</span> : null}
             <Button
@@ -261,7 +261,7 @@ export function MonitorPage({
               onClick={() => void startWithSummary()}
               type="primary"
             >
-              启动监控
+              开始监控
             </Button>
             <Button
               className="st-btn-stop"
@@ -271,7 +271,7 @@ export function MonitorPage({
               onClick={() => void runCommand("stopMonitor")}
               danger
             >
-              停止
+              停止监控
             </Button>
           </>
         }

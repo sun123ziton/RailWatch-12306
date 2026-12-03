@@ -8,7 +8,7 @@ export function automationConfigIssue(
   capabilities?: RuntimeInfo["seat_capabilities"],
 ): string | null {
   if (!config.auto_submit && !config.auto_alternate) return null;
-  if (!config.train_code.trim()) return "自动化需要明确的目标车次，请在行程设置中选择车次。";
+  if (!config.train_code.trim()) return "自动化需要明确的目标车次，请在行程设置中填写或加入车次。";
   const names = config.passengers.split(/[,，、]+/).map(name => name.trim()).filter(Boolean);
   if (!names.length) return "自动化需要乘车人姓名，请在行程设置中添加乘客。";
   if (new Set(names).size !== names.length) return "乘车人姓名重复，请在行程设置中删除重复乘客。";

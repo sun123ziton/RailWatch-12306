@@ -523,7 +523,7 @@ describe("TripSetupPage", () => {
     await user.click(screen.getByRole("button", { name: /下一步/ }));
     expect(card.dataset.step).toBe("4");
     expect(screen.getByRole("heading", { name: "核对这次行程" })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "开始监控" }));
+    await user.click(screen.getByRole("button", { name: "保存并开始监控" }));
     expect(runCommand).toHaveBeenCalledWith("startMonitor", {
       config: expect.objectContaining({ date: isoDaysFromToday(3) }),
       expected_dates: [isoDaysFromToday(3)],
@@ -538,7 +538,7 @@ describe("TripSetupPage", () => {
     railwatchStore.setState({ config: { ...defaultConfig, date: isoDaysFromToday(2) } });
     render(<TripSetupPage busy={null} confirm={async () => true} runCommand={runCommand} />);
     await userEvent.click(screen.getByRole("button", { name: /核对开始/ }));
-    await userEvent.click(screen.getByRole("button", { name: "开始监控" }));
+    await userEvent.click(screen.getByRole("button", { name: "保存并开始监控" }));
     const commands = vi.mocked(runCommand).mock.calls.map(([name]) => name);
     expect(commands).toContain("saveConfig");
     expect(commands).not.toContain("startMonitor");
@@ -740,6 +740,7 @@ describe("TripSetupPage", () => {
       <TripSetupPage busy={null} confirm={confirm} runCommand={runCommand} />,
     );
 
+    await user.click(screen.getByRole("button", { name: "指定车次" }));
     await user.type(screen.getByLabelText("车次"), "g101");
 
     expect(railwatchStore.getState().config.train_code).toBe("G101");
@@ -755,6 +756,47 @@ describe("TripSetupPage", () => {
     );
     expect(railwatchStore.getState().config.auto_submit).toBe(false);
     expect(vi.mocked(runCommand).mock.calls.some(([command]) => command === "startMonitor")).toBe(false);
+  });
+
+  test("train scope defaults to all trains and can switch to explicit trains", async () => {
+    const user = userEvent.setup();
+    render(<TripSetupPage busy={null} confirm={async () => false} runCommand={vi.fn(async () => undefined)} />);
+
+    expect(screen.getByRole("button", { name: "不限车次" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByLabelText<HTMLInputElement>("车次").disabled).toBe(true);
+    expect(screen.getByText("监控这条路线的全部车次，不需要逐个选择。")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "指定车次" }));
+    expect(screen.getByLabelText<HTMLInputElement>("车次").disabled).toBe(false);
+    await user.type(screen.getByLabelText("车次"), "g1, d2");
+    expect(railwatchStore.getState().config.train_code).toBe("G1, D2");
+
+    await user.click(screen.getByRole("button", { name: "不限车次" }));
+    expect(railwatchStore.getState().config.train_code).toBe("");
+    expect(screen.getByLabelText<HTMLInputElement>("车次").disabled).toBe(true);
+  });
+
+  test("automatic trading keeps train scope explicit and explains why", async () => {
+    const user = userEvent.setup();
+    const confirm = vi.fn(async () => true);
+    render(<TripSetupPage busy={null} confirm={confirm} runCommand={vi.fn(async () => undefined)} />);
+
+    await user.click(screen.getByRole("switch", { name: /自动提交已关闭/ }));
+    expect(screen.getByRole("button", { name: "指定车次" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "不限车次" }).disabled).toBe(true);
+    expect(screen.getByText("自动提交／候补需要明确车次，请填写或从查询结果中选择。")).toBeTruthy();
+  });
+
+  test("querying trains keeps the current scope and opens the results page", async () => {
+    const user = userEvent.setup();
+    railwatchStore.setState({ config: { ...defaultConfig, from_station_cn: "北京", to_station_cn: "上海",
+      date: isoDaysFromToday(3), train_code: "G1" } });
+    const runCommand = vi.fn(async () => ({ rows: [] })) as CommandRunner;
+    render(<TripSetupPage busy={null} confirm={async () => false} runCommand={runCommand} />);
+
+    await user.click(screen.getByRole("button", { name: "查询车次" }));
+    expect(runCommand).toHaveBeenCalledWith("analyzeQuery", { config: expect.objectContaining({ train_code: "G1" }) });
+    expect(railwatchStore.getState().activePage).toBe("购票监控");
   });
 
   test("route favorites use saved personal trains and preserve their order", async () => {
@@ -852,7 +894,7 @@ describe("TripSetupPage", () => {
     railwatchStore.setState({ status: { ...defaultStatus, order: { status: "pending_payment" } } });
     const runCommand = vi.fn(async () => undefined) as CommandRunner;
     render(<TripSetupPage busy={null} confirm={async () => false} runCommand={runCommand} />);
-    for (const name of ["查询余票", "查询全部车次", "从官方页面读取乘客"]) {
+    for (const name of ["查询余票", "查询车次", "从官方页面读取乘客"]) {
       const button = screen.getByRole("button", { name });
       expect(button.hasAttribute("disabled")).toBe(true);
       await user.click(button);
@@ -898,7 +940,7 @@ describe("TripSetupPage", () => {
     expect(screen.getByRole("group", { name: "优先级" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "保存配置" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "查询余票" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "开始监控" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "保存并开始监控" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /高级选项/ })).toBeNull();
     expect(screen.queryByRole("list", { name: "监控流程" })).toBeNull();
     expect(screen.queryByText("高级选项")).toBeNull();
@@ -1041,14 +1083,15 @@ describe("TripSetupPage", () => {
       runCommand={vi.fn(async () => undefined) as CommandRunner} />);
 
     // A fieldset disables descendants without setting their own `disabled` attribute.
-    expect(screen.getByPlaceholderText("如：G1, G2, D3 或留空").matches(":disabled")).toBe(true);
+    expect(screen.getByLabelText("车次").matches(":disabled")).toBe(true);
     expect(screen.getByRole("button", { name: "添加乘客" }).matches(":disabled")).toBe(true);
     expect(screen.getByRole("button", { name: /恢复上次保存/ }).matches(":disabled")).toBe(true);
 
     act(() => railwatchStore.getState().initializeTrip({ ...defaultConfig, passengers: "甲" }, 1,
       { status: "missing", draft: null, warning: null }));
     expect(screen.getByRole("button", { name: "添加乘客" }).matches(":disabled")).toBe(false);
-    expect(screen.getByPlaceholderText("如：G1, G2, D3 或留空").matches(":disabled")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "指定车次" }));
+    expect(screen.getByLabelText("车次").matches(":disabled")).toBe(false);
     expect(railwatchStore.getState().editRevision).toBe(0);
   });
 

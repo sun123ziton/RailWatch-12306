@@ -112,7 +112,8 @@ export function QueryResults({ views, rows, status, config, editableRoute, onSel
           {allVisibleSelected ? "取消全选" : `全选当前筛选（${visibleSelectable.size}）`}
         </button> : null}
         {validSelection.length > 0 && onSelectTrains ? <button type="button" className="trip-select-results"
-          onClick={() => { onSelectTrains(validSelection); setSelectedTrains([]); }}>将选中车次加入行程（{validSelection.length}）</button> : null}
+          title="加入当前车次列表，不会自动开始监控"
+          onClick={() => { onSelectTrains(validSelection); setSelectedTrains([]); }}>加入当前车次（{validSelection.length}）</button> : null}
       </div> : null}
       {filteredGroups.map(({ view, routeMatches, visibleRows }) => {
         const { latest: attempt, success } = view;
@@ -166,7 +167,7 @@ export function QueryResults({ views, rows, status, config, editableRoute, onSel
         </article>)}
       </div> : null}
       {!prefill && !groups.length && !rows.length ? <div className="st-empty-results">
-        <Radar size={32} /><strong>暂无查询结果</strong><span>{pending ? "正在查询，请稍候" : "查询余票或启动监控后显示"}</span>
+        <Radar size={32} /><strong>暂无查询结果</strong><span>{pending ? "正在查询，请稍候" : "查询余票或开始监控后显示"}</span>
       </div> : null}
     </section>
   );

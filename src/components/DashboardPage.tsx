@@ -62,7 +62,7 @@ function getWorkflowSteps(
       { label: "登录 12306", description: "在官网登录", icon: UserRound, ready: status.login_ready },
       { label: "填写行程", description: "车站和日期", icon: Pencil, ready: tripValid },
       { label: "核对设置", description: "席别与购票方式", icon: Search, ready: status.query_ready },
-      { label: "开启监控", description: "按需开启", icon: Clock3, ready: false },
+      { label: "开始监控", description: "按需开始", icon: Clock3, ready: false },
     ];
     const current = setup.findIndex(step => !step.ready);
     return setup.map((step, index) => ({

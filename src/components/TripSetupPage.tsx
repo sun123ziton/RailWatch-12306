@@ -154,11 +154,13 @@ function SegmentedControl<T extends string>({
   onChange,
   options,
   value,
+  disabledOptions = [],
 }: {
   ariaLabel: string;
   onChange: (value: T) => void;
   options: readonly T[];
   value: T;
+  disabledOptions?: readonly T[];
 }) {
   return (
     <div aria-label={ariaLabel} className="segmented-control" role="group">
@@ -168,6 +170,7 @@ function SegmentedControl<T extends string>({
           className={
             value === option ? "segmented-option active" : "segmented-option"
           }
+          disabled={disabledOptions.includes(option)}
           key={option}
           onClick={() => onChange(option)}
           type="button"
@@ -275,6 +278,7 @@ export function TripSetupPage({
   const [readingPassengers, setReadingPassengers] = useState(false);
   const [choices, setChoices] = useState<TripChoices>({ recent_routes: [], favorites: [] });
   const [trainNotice, setTrainNotice] = useState("");
+  const [specificTrainMode, setSpecificTrainMode] = useState(() => Boolean(config.train_code.trim()));
   const [stationRevision, setStationRevision] = useState(0);
   const pageSection = useRailWatchStore(state => state.pageSection);
   const navigate = useRailWatchStore(state => state.setActivePage);
@@ -291,6 +295,11 @@ export function TripSetupPage({
   }, [step, editingChoices]);
   const tripBundleImporting = useRailWatchStore(state => state.tripBundleImporting);
   const tripPresetsVersion = useRailWatchStore(state => state.tripPresetsVersion);
+  const automationNeedsTrain = config.auto_submit || config.auto_alternate;
+
+  useEffect(() => {
+    if (config.train_code.trim() || automationNeedsTrain) setSpecificTrainMode(true);
+  }, [config.train_code, automationNeedsTrain]);
 
   useEffect(() => {
     if (tripBundleImporting) return;
@@ -334,7 +343,7 @@ export function TripSetupPage({
   const steps = [
     { id: 1, title: "去哪儿", description: "路线与日期" },
     { id: 2, title: "怎么坐", description: "车次、席别与乘客" },
-    { id: 3, title: "怎么抢", description: "有票、候补与定时" },
+    { id: 3, title: "何时抢", description: "有票、候补与定时" },
     { id: 4, title: "核对开始", description: "确认配置并启动" },
   ] as const;
   const routeIssue = !config.from_station_cn.trim() || !config.to_station_cn.trim()
@@ -390,6 +399,11 @@ export function TripSetupPage({
     if (result) setChoices(result);
   };
 
+  const queryTrains = async () => {
+    const result = await runCommand("analyzeQuery", { config });
+    if (result) navigate("购票监控", "monitor-controls");
+  };
+
   const swapStations = () => {
     setRoute(config.to_station_cn, config.from_station_cn);
   };
@@ -397,6 +411,7 @@ export function TripSetupPage({
   const applyPreset = (preset: TripPreset) => {
     setConfig(preset.config);
     setActiveTripPreset(preset.id);
+    setSpecificTrainMode(Boolean(preset.config.train_code?.trim()) || Boolean(preset.config.auto_submit || preset.config.auto_alternate));
     setTrainNotice("");
     setPassengerCandidates(null);
   };
@@ -480,6 +495,7 @@ export function TripSetupPage({
     if (loaded) {
       setConfig(loaded);
       setActiveTripPreset(null);
+      setSpecificTrainMode(Boolean(loaded.train_code.trim()) || Boolean(loaded.auto_submit || loaded.auto_alternate));
       setTrainNotice("");
       markConfigSaved(loaded, savedAt ?? Date.now() / 1000);
     }
@@ -500,6 +516,14 @@ export function TripSetupPage({
     if (result) {
       const next = await runCommand<TripChoices>("loadTripChoices");
       if (next && Array.isArray(next.recent_routes) && Array.isArray(next.favorites)) setChoices(next);
+    }
+  };
+
+  const restoreDraft = () => {
+    applyDraft();
+    if (draftRead.status === "available") {
+      const restored = draftRead.draft.config;
+      setSpecificTrainMode(Boolean(restored.train_code?.trim()) || Boolean(restored.auto_submit || restored.auto_alternate));
     }
   };
 
@@ -540,7 +564,7 @@ export function TripSetupPage({
         </header>
         {draftRead.status === "available" ? <div className="trip-draft-recovery" role="group" aria-label="恢复行程草稿">
           <span>发现未保存的草稿 · <span className="mono">{formatSavedAt(draftRead.draft.saved_at)}</span></span>
-          <Button size="small" type="primary" onClick={applyDraft}>恢复草稿</Button>
+          <Button size="small" type="primary" onClick={restoreDraft}>恢复草稿</Button>
           <Button size="small" type="text" onClick={dismissDraft}>使用已保存配置</Button>
         </div> : null}
         {draftRead.status === "invalid" ? <div className="trip-draft-recovery" role="alert">{draftRead.warning}</div> : null}
@@ -667,16 +691,42 @@ export function TripSetupPage({
                 <div className="trip-field">
                   <div className="trip-subsection-head">
                     <span className="trip-field-label-with-help">车次
-                      <Hint text="可填写多个车次，按顺序优先。留空则查询本路线全部车次，可在查询结果中勾选加入。" /></span>
-                    <Button size="small" disabled={!!busy || !!queryBlock || !!routeIssue}
-                      loading={busy === "analyzeQuery"}
-                      onClick={() => void runCommand("analyzeQuery", { config: { ...config, train_code: "" } })}>查询全部车次</Button>
-                    <Button size="small" className="trip-inline-button" icon={<Star size={14} />} onClick={() => void saveFavorites()} type="default">收藏</Button>
+                      <Hint text="仅查询时可以不限车次；自动提交或候补必须指定明确车次。指定多个车次时，按下方顺序优先。" /></span>
+                    <span className="trip-train-actions">
+                      <Button size="small" disabled={!!busy || !!queryBlock || !!routeIssue}
+                        loading={busy === "analyzeQuery"}
+                        title="查询结果会在购票监控页显示，可勾选后加入行程"
+                        onClick={() => void queryTrains()}>查询车次</Button>
+                      <Button size="small" className="trip-inline-button" icon={<Star size={14} />}
+                        disabled={!selectedTrains.length || !!busy}
+                        onClick={() => void saveFavorites()} type="default">收藏</Button>
+                    </span>
+                  </div>
+                  <div className="trip-train-scope">
+                    <SegmentedControl
+                      ariaLabel="车次范围"
+                      options={["不限车次", "指定车次"] as const}
+                      value={specificTrainMode ? "指定车次" : "不限车次"}
+                      disabledOptions={automationNeedsTrain ? ["不限车次"] as const : []}
+                      onChange={(next) => {
+                        setSpecificTrainMode(next === "指定车次");
+                        if (next === "不限车次") update({ train_code: "" });
+                      }}
+                    />
+                    <small className="trip-train-scope-note">
+                      {automationNeedsTrain
+                        ? "自动提交／候补需要明确车次，请填写或从查询结果中选择。"
+                        : specificTrainMode
+                          ? "只监控下方填写或加入的车次。"
+                          : "监控这条路线的全部车次，不需要逐个选择。"}
+                    </small>
                   </div>
                   <span className="trip-input-with-action">
                     <span className="trip-input-shell">
                       <TrainFront size={15} />
-                      <Input aria-label="车次" bordered={false} placeholder="如：G1, G2, D3 或留空"
+                      <Input aria-label="车次" bordered={false} allowClear={specificTrainMode}
+                        disabled={!specificTrainMode}
+                        placeholder={specificTrainMode ? "如：G1, G2, D3" : "当前为不限车次"}
                         value={config.train_code} onChange={event => update({ train_code: event.target.value.toUpperCase() })} />
                     </span>
                   </span>
@@ -967,7 +1017,7 @@ export function TripSetupPage({
               icon={<BarChart3 size={15} />}
               loading={busy === "analyzeQuery"}
               disabled={!!queryBlock}
-              onClick={() => void runCommand("analyzeQuery", { config })}
+              onClick={() => void queryTrains()}
             >
               查询余票
             </Button>
@@ -979,7 +1029,7 @@ export function TripSetupPage({
               disabled={!tripInitialized || !!busy || !!queryBlock || !!automationIssue || !!routeIssue}
               onClick={() => void startMonitoring()}
             >
-              开始监控
+              保存并开始监控
             </Button>
           </div>
         </footer>

@@ -82,7 +82,7 @@ test("actual station results can be chosen only from the current route and date"
     other: { owner: "run", latest: other, success: other } }, { editableRoute: queryConfig, onSelectTrains });
   expect(screen.getAllByRole("checkbox", { name: /选择.*G101.*张家界西到上海虹桥/ })).toHaveLength(1);
   await user.click(screen.getByRole("checkbox", { name: /选择.*G101.*张家界西到上海虹桥/ }));
-  await user.click(screen.getByRole("button", { name: /将选中车次加入行程/ }));
+  await user.click(screen.getByRole("button", { name: /加入当前车次/ }));
   expect(onSelectTrains).toHaveBeenCalledWith(["G101"]);
 });
 
@@ -103,7 +103,7 @@ test.each([
     to_station: changed.to_station_cn, date: changed.date } });
   rerender(<QueryResults {...props} editableRoute={changed}
     views={{ next: { owner: "manual", latest: next, success: next } }} />);
-  expect(screen.queryByRole("button", { name: /将选中车次加入行程/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /加入当前车次/ })).toBeNull();
   expect((screen.getByRole("checkbox", { name: /选择.*G101/ }) as HTMLInputElement).checked).toBe(false);
   expect(onSelectTrains).not.toHaveBeenCalled();
 });
@@ -118,7 +118,7 @@ test("cleared results cannot apply a previously selected train", async () => {
     views={{ first: { owner: "run", latest: snapshot, success: snapshot } }} />);
   await user.click(screen.getByRole("checkbox", { name: /选择.*G101/ }));
   rerender(<QueryResults {...props} rows={[]} views={{}} />);
-  expect(screen.queryByRole("button", { name: /将选中车次加入行程/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /加入当前车次/ })).toBeNull();
   expect(onSelectTrains).not.toHaveBeenCalled();
 });
 
@@ -225,7 +225,7 @@ test("a new query date clears selections and resets an unavailable departure sta
   const { rerender } = render(<QueryResults {...props} views={{ one: viewFor(filterRows) }} rows={filterRows} editableRoute={queryConfig} />);
   await user.selectOptions(screen.getByLabelText("出发站"), "北京南");
   await user.click(screen.getByRole("button", { name: "全选当前筛选（2）" }));
-  expect(screen.getByRole("button", { name: "将选中车次加入行程（2）" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "加入当前车次（2）" })).toBeTruthy();
 
   const date = "2026-09-23";
   const conditions = { ...querySnapshot().conditions, date };
@@ -235,7 +235,7 @@ test("a new query date clears selections and resets an unavailable departure sta
   expect(screen.getByLabelText("出发站")).toHaveProperty("value", "");
   expect(displayedTrains()).toEqual(["K301", "G201"]);
   expect(screen.queryByRole("checkbox", { checked: true })).toBeNull();
-  expect(screen.queryByRole("button", { name: /将选中车次加入行程/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /加入当前车次/ })).toBeNull();
 
   const returningRows = [...nextRows, { ...filterRows[2], date }];
   rerender(<QueryResults {...next} views={{ next: viewFor(returningRows, conditions) }} rows={returningRows} />);
@@ -261,13 +261,13 @@ test("bulk selection deduplicates visible trains and preserves hidden choices wh
   expect(screen.queryByRole("checkbox", { name: /选择.*C333/ })).toBeNull();
   await user.click(screen.getByRole("button", { name: "全选当前筛选（2）" }));
   expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(3);
-  expect(screen.getByRole("button", { name: "将选中车次加入行程（3）" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "加入当前车次（3）" })).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "取消全选" }));
   expect(screen.queryByRole("checkbox", { checked: true })).toBeNull();
-  await user.click(screen.getByRole("button", { name: "将选中车次加入行程（1）" }));
+  await user.click(screen.getByRole("button", { name: "加入当前车次（1）" }));
   expect(onSelectTrains).toHaveBeenCalledExactlyOnceWith(["K301"]);
   await user.click(screen.getByRole("button", { name: "全选当前筛选（2）" }));
-  await user.click(screen.getByRole("button", { name: "将选中车次加入行程（2）" }));
+  await user.click(screen.getByRole("button", { name: "加入当前车次（2）" }));
   expect([...(onSelectTrains.mock.lastCall?.[0] ?? [])].sort()).toEqual(["D301", "G201"]);
   await user.selectOptions(screen.getByLabelText("出发站"), "广州南");
   expect(displayedTrains()).toEqual(["D301"]);

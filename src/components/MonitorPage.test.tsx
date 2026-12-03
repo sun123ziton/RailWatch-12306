@@ -101,7 +101,7 @@ describe("MonitorPage", () => {
     railwatchStore.setState({ config });
     const runCommand = vi.fn(async () => undefined);
     render(<MonitorPage busy={null} runCommand={runCommand} />);
-    await userEvent.click(screen.getByRole("button", { name: "启动监控" }));
+    await userEvent.click(screen.getByRole("button", { name: "开始监控" }));
     expect(runCommand).toHaveBeenCalledWith("startMonitor", { config, expected_dates: custom_dates.slice(0, 2) });
   });
 
@@ -172,12 +172,12 @@ describe("MonitorPage", () => {
     render(<MonitorPage busy={null} runCommand={runCommand} />);
     expect(screen.getByText("自动化配置待完善")).toBeTruthy();
     expect(screen.getByText(/请选择明确席别/)).toBeTruthy();
-    expect(screen.queryByText("行程已配置，可启动监控")).toBeNull();
-    const start = screen.getByRole("button", { name: /启动监控/ }) as HTMLButtonElement;
+    expect(screen.queryByText("行程已配置，可开始监控")).toBeNull();
+    const start = screen.getByRole("button", { name: /开始监控/ }) as HTMLButtonElement;
     expect(start.disabled).toBe(true);
     await userEvent.click(start);
     expect(runCommand).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "完善自动化配置" }));
+    await userEvent.click(screen.getByRole("button", { name: "去完善行程" }));
     expect(railwatchStore.getState().pageSection).toBe("trip-basics");
     act(() => railwatchStore.getState().setConfig({ seat_keyword: "二等座" }));
     expect(start.disabled).toBe(false);
@@ -192,7 +192,7 @@ describe("MonitorPage", () => {
     railwatchStore.setState({ config: { ...defaultConfig, date: todayIso(), seat_keyword: "",
       train_code: "", passengers: "", auto_submit: false, auto_alternate: false } });
     render(<MonitorPage busy={null} runCommand={vi.fn(async () => undefined)} />);
-    expect((screen.getByRole("button", { name: /启动监控/ }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: /开始监控/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   test("running route results cannot be applied to a different next-run draft route", () => {
@@ -217,7 +217,7 @@ describe("MonitorPage", () => {
     render(<MonitorPage busy={null} runCommand={vi.fn(async () => undefined)} />);
     const user = userEvent.setup();
     await user.click(screen.getByRole("checkbox", { name: /选择.*G101/ }));
-    await user.click(screen.getByRole("button", { name: /将选中车次加入行程/ }));
+    await user.click(screen.getByRole("button", { name: /加入当前车次/ }));
     expect(railwatchStore.getState().config.train_code).toBe("G202, G101");
     expect(railwatchStore.getState().status.current_config.train_code).toBe("G101");
   });
@@ -230,7 +230,7 @@ describe("MonitorPage", () => {
     render(<MonitorPage busy={null} runCommand={vi.fn(async () => undefined)} />);
     const user = userEvent.setup();
     await user.click(screen.getByRole("checkbox", { name: /选择.*G101/ }));
-    await user.click(screen.getByRole("button", { name: /将选中车次加入行程/ }));
+    await user.click(screen.getByRole("button", { name: /加入当前车次/ }));
     expect(screen.getByText(/已保存的行程尚未加载/)).toBeTruthy();
     expect(railwatchStore.getState().config.train_code).toBe("");
     expect(railwatchStore.getState().editRevision).toBe(0);
@@ -242,7 +242,7 @@ describe("MonitorPage", () => {
 
     render(<MonitorPage busy={null} runCommand={runCommand} />);
 
-    expect((screen.getByRole("button", { name: /启动监控/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /开始监控/ }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: /停止/ }) as HTMLButtonElement).disabled).toBe(true);
 
     act(() => {
@@ -252,7 +252,7 @@ describe("MonitorPage", () => {
       });
     });
 
-    await user.click(screen.getByRole("button", { name: /启动监控/ }));
+    await user.click(screen.getByRole("button", { name: /开始监控/ }));
 
     expect(runCommand).toHaveBeenCalledWith("startMonitor", expect.objectContaining({
       config: expect.objectContaining({ train_code: "G101" }), expected_dates: expect.arrayContaining([todayIso()]),
@@ -264,7 +264,7 @@ describe("MonitorPage", () => {
       });
     });
 
-    expect((screen.getByRole("button", { name: /启动监控/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /开始监控/ }) as HTMLButtonElement).disabled).toBe(true);
 
     await user.click(screen.getByRole("button", { name: /停止/ }));
 
@@ -275,7 +275,7 @@ describe("MonitorPage", () => {
     const runCommand = vi.fn(async () => undefined) as CommandRunner;
     railwatchStore.setState({ config: { ...defaultConfig, date: todayIso(), train_code: "G101", seat_keyword: "二等座" }, editRevision: 1 });
     render(<MonitorPage busy={null} runCommand={runCommand} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: /启动监控/ }));
+    await userEvent.setup().click(screen.getByRole("button", { name: /开始监控/ }));
     act(() => railwatchStore.getState().setConfig({ train_code: "G102" }));
     expect(runCommand).toHaveBeenCalledWith("startMonitor", expect.objectContaining({ config: expect.objectContaining({ train_code: "G101" }) }));
     expect(vi.mocked(runCommand).mock.calls[0][1]).not.toHaveProperty("confirmed");
@@ -425,7 +425,7 @@ describe("MonitorPage", () => {
     } });
     render(<MonitorPage busy={null} runCommand={runCommand} />);
     expect(screen.getByText("候补待支付")).toBeTruthy();
-    expect((screen.getByRole("button", { name: /启动监控/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /开始监控/ }) as HTMLButtonElement).disabled).toBe(true);
     await userEvent.setup().click(screen.getByRole("button", { name: "继续处理／核对订单" }));
     expect(runCommand).toHaveBeenCalledWith("continueOrder");
   });
@@ -433,6 +433,6 @@ describe("MonitorPage", () => {
   test("legacy time without a full sale date cannot silently start tomorrow", () => {
     railwatchStore.setState({ config: { ...defaultConfig, date: todayIso(), timer_enabled: true, target_time: "08:00:00", sale_at: "" } });
     render(<MonitorPage busy={null} runCommand={(async () => undefined) as CommandRunner} />);
-    expect((screen.getByRole("button", { name: /启动监控/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /开始监控/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

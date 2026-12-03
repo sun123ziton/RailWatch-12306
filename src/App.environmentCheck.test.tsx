@@ -83,7 +83,7 @@ test("dashboard navigates first, prepares for 1.5 seconds, then checks once and 
   checkEnvironment.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
   await openApp();
 
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   expect(railwatchStore.getState().activePage).toBe("系统设置");
   expect(railwatchStore.getState().pageSection).toBe("settings-environment");
   expect(screen.queryByRole("heading", { name: "环境与登录" })).toBeNull();
@@ -120,7 +120,7 @@ test("dashboard navigates first, prepares for 1.5 seconds, then checks once and 
 
 test("continues from a successful environment check through login to the trip form", async () => {
   await openApp();
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   await advance(1500);
   expect(screen.queryByRole("button", { name: "填写行程" })).toBeNull();
   expect(command.mock.calls.some(([name]) => name === "openLogin")).toBe(false);
@@ -135,7 +135,7 @@ test("continues from a successful environment check through login to the trip fo
 
 test("leaving during preparation cancels it, and reopening settings keeps the manual check immediate", async () => {
   await openApp();
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   await advance(700);
   act(() => railwatchStore.getState().setActivePage("仪表盘"));
   await advance(1500);
@@ -145,12 +145,12 @@ test("leaving during preparation cancels it, and reopening settings keeps the ma
   expect(screen.queryByRole("status", { name: "环境检查进度" })).toBeNull();
   await advance(1500);
   expect(checkEnvironment).not.toHaveBeenCalled();
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "检查环境" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: /检查环境/ })); });
   expect(checkEnvironment).toHaveBeenCalledTimes(1);
   expect(command).toHaveBeenCalledWith("checkEnvironment", {});
   expect(railwatchStore.getState().status.environment_ready).toBe(true);
   expect(screen.getAllByText("环境检查完成，运行环境已就绪。")).toHaveLength(1);
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "检查环境" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: /检查环境/ })); });
   expect(checkEnvironment).toHaveBeenCalledTimes(2);
   expect(screen.getAllByText("环境检查完成，运行环境已就绪。")).toHaveLength(1);
 });
@@ -169,7 +169,7 @@ test.each(["getRuntimeInfo", "loadTripState"])("finishing startup %s keeps a slo
   let finishCheck!: (status: RailWatchStatus) => void;
   checkEnvironment.mockImplementation(() => new Promise(resolve => { finishCheck = resolve; }));
   await openApp();
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   await advance(1500);
   expect(checkEnvironment).toHaveBeenCalledTimes(1);
 
@@ -193,11 +193,11 @@ test("returning through the dashboard does not start another environment check w
   let finishCheck!: (status: RailWatchStatus) => void;
   checkEnvironment.mockImplementation(() => new Promise(resolve => { finishCheck = resolve; }));
   await openApp();
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   await advance(1500);
 
   act(() => railwatchStore.getState().setActivePage("仪表盘"));
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   await advance(1500);
   expect(checkEnvironment).toHaveBeenCalledTimes(1);
   const button = screen.getByRole("button", { name: /检查环境/ });
@@ -211,10 +211,10 @@ test("returning through the dashboard does not start another environment check w
 
 test("a fresh dashboard click gets a full delay after an earlier preparation was cancelled", async () => {
   await openApp();
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   await advance(1000);
   act(() => railwatchStore.getState().setActivePage("仪表盘"));
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
 
   await advance(1499);
   expect(checkEnvironment).not.toHaveBeenCalled();
@@ -225,15 +225,15 @@ test("a fresh dashboard click gets a full delay after an earlier preparation was
 test("automatic check errors use the existing error message and allow a manual retry", async () => {
   checkEnvironment.mockRejectedValueOnce(new Error("环境检查失败，请重试。"));
   await openApp();
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   await advance(1500);
 
   expect(screen.getAllByText("环境检查失败，请重试。").length).toBeGreaterThan(0);
   expect(screen.queryByText("环境检查完成，运行环境已就绪。")).toBeNull();
   expect(screen.getByRole("button", { name: /打开登录/ }).hasAttribute("disabled")).toBe(true);
   expect(screen.queryByRole("status", { name: "环境检查进度" })).toBeNull();
-  expect(screen.getByRole("button", { name: "检查环境" }).hasAttribute("disabled")).toBe(false);
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "检查环境" })); });
+  expect(screen.getByRole("button", { name: /检查环境/ }).hasAttribute("disabled")).toBe(false);
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: /检查环境/ })); });
   expect(checkEnvironment).toHaveBeenCalledTimes(2);
   expect(railwatchStore.getState().status.environment_ready).toBe(true);
   expect(screen.getByText("环境检查完成，运行环境已就绪。")).toBeTruthy();
@@ -248,7 +248,7 @@ test.each([false, true])("a failed environment result never shows success even w
   });
   await openApp();
   act(() => railwatchStore.getState().setActivePage("系统设置"));
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "检查环境" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: /检查环境/ })); });
   expect(checkEnvironment).toHaveBeenCalledTimes(1);
   expect(railwatchStore.getState().status.error_message).toBe("Chrome 驱动不可用");
   expect(screen.queryByText("环境检查完成，运行环境已就绪。")).toBeNull();
@@ -259,7 +259,7 @@ test("environment download progress can be minimized and reopened after changing
   checkEnvironment.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
   await openApp();
   act(() => railwatchStore.getState().setActivePage("系统设置"));
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   expect(screen.getByRole("dialog", { name: "环境检查" })).toBeTruthy();
   expect(railwatchStore.getState().environmentProgress?.status).toBe("running");
 
@@ -295,7 +295,7 @@ test("manual driver download owns the same progress dialog and cannot overlap a 
   act(() => railwatchStore.getState().setActivePage("系统设置"));
   fireEvent.click(screen.getByRole("button", { name: "下载 EdgeDriver" }));
   expect(screen.getByRole("dialog", { name: "下载 EdgeDriver" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "检查环境" }).hasAttribute("disabled")).toBe(true);
+  expect(screen.getByRole("button", { name: /检查环境/ }).hasAttribute("disabled")).toBe(true);
   act(() => emitBridgeEvent?.({ event: "environmentProgress", payload: {
     operation: "downloadChromeDriver", status: "error", stage: "error",
     started_at: Date.now() / 1000, updated_at: Date.now() / 1000, message: "请先安装 Chrome 浏览器。",
@@ -304,17 +304,17 @@ test("manual driver download owns the same progress dialog and cannot overlap a 
   expect(railwatchStore.getState().environmentProgress?.status).toBe("error");
   expect(railwatchStore.getState().environmentProgress?.message).toBe("请先安装 Chrome 浏览器。");
   expect(checkEnvironment).not.toHaveBeenCalled();
-  expect(screen.getByRole("button", { name: "检查环境" }).hasAttribute("disabled")).toBe(false);
+  expect(screen.getByRole("button", { name: /检查环境/ }).hasAttribute("disabled")).toBe(false);
 });
 
 test("retry clears the previous failure and runtime interruption ends the progress display", async () => {
   checkEnvironment.mockRejectedValueOnce(new Error("下载失败"));
   await openApp();
   act(() => railwatchStore.getState().setActivePage("系统设置"));
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "检查环境" })));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: /检查环境/ })));
   expect(railwatchStore.getState().environmentProgress?.status).toBe("error");
   checkEnvironment.mockImplementation(() => new Promise(() => undefined));
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   expect(railwatchStore.getState().environmentProgress?.status).toBe("running");
   expect(railwatchStore.getState().environmentProgress?.message).not.toBe("下载失败");
   act(() => emitBridgeEvent?.({ event: "runtimeExit", payload: { message: "连接中断" } }));
@@ -336,7 +336,7 @@ test("a minimized driver download reports completion without reopening the dialo
   expect(screen.getByText("EdgeDriver 已安装，可以检查运行环境。").closest(".ant-message-notice")).toBeTruthy();
   checkEnvironment.mockImplementation(() => new Promise(() => undefined));
   act(() => railwatchStore.getState().setActivePage("系统设置"));
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   await advance(1600);
   // JSDOM does not dispatch the CSS animation end; destruction starts its exit now.
   expect(screen.getByText("EdgeDriver 已安装，可以检查运行环境。").closest('[class*="-leave"]')).toBeTruthy();
@@ -345,10 +345,10 @@ test("a minimized driver download reports completion without reopening the dialo
 test("starting another environment operation clears the previous success notice immediately", async () => {
   await openApp();
   act(() => railwatchStore.getState().setActivePage("系统设置"));
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "检查环境" })));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: /检查环境/ })));
   expect(screen.getByText("环境检查完成，运行环境已就绪。")).toBeTruthy();
   checkEnvironment.mockImplementation(() => new Promise(() => undefined));
-  fireEvent.click(screen.getByRole("button", { name: "检查环境" }));
+  fireEvent.click(screen.getByRole("button", { name: /检查环境/ }));
   await advance(1600);
   expect(railwatchStore.getState().environmentProgress?.status).toBe("running");
   expect(screen.getByText("环境检查完成，运行环境已就绪。").closest('[class*="-leave"]')).toBeTruthy();
@@ -363,12 +363,12 @@ test("a runtime exit after a login setup warning still offers runtime recovery",
     status_message: "请先打开登录页。",
     error_message: "请先打开登录页。",
   } }));
-  expect(screen.getByRole("button", { name: "检查环境" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /检查环境/ })).toBeTruthy();
 
   act(() => emitBridgeEvent?.({ event: "runtimeExit", payload: { message: "Python 运行时异常退出" } }));
   expect(screen.getByRole("heading", { name: "需要关注运行状态" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "查看运行详情" })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "检查环境" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /检查环境/ })).toBeNull();
 });
 
 test("startup probes concurrently without blocking, applies labels updates, and pauses polling while hidden", async () => {

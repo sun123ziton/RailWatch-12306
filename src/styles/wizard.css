@@ -118,6 +118,34 @@
   gap: 8px;
 }
 
+.trip-train-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.trip-train-scope {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 2px 0 10px;
+}
+
+.trip-train-scope-note {
+  flex: 1 1 240px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.trip-train-section .trip-subsection-head {
+  flex-wrap: wrap;
+}
+
 .trip-wizard-step:disabled {
   cursor: default;
   opacity: .65;
