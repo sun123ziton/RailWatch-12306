@@ -110,7 +110,7 @@ describe("SettingsPage", () => {
     expect(login.hasAttribute("disabled")).toBe(true);
     expect(checkLogin.hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("status").textContent).toContain("首次使用可能需要下载浏览器驱动");
-    expect(screen.getByRole("button", { name: "下载 EdgeDriver" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("button", { name: "下载 EdgeDriver" })).toBeNull();
     await userEvent.click(login);
     await userEvent.click(checkLogin);
     expect(runCommand).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe("SettingsPage", () => {
     page.rerender(<SettingsPage busy={null} runCommand={runCommand} />);
     expect(login.hasAttribute("disabled")).toBe(false);
     expect(checkLogin.hasAttribute("disabled")).toBe(false);
-    expect(screen.getByRole("button", { name: "下载 EdgeDriver" }).hasAttribute("disabled")).toBe(false);
+    expect(screen.queryByRole("button", { name: "下载 EdgeDriver" })).toBeNull();
     await userEvent.click(login);
     expect(runCommand).toHaveBeenCalledWith("openLogin");
   });
@@ -436,4 +436,17 @@ describe("SettingsPage", () => {
       appInfoSpy.mockRestore();
     }
   });
+});
+
+test("hides driver download after environment or login verification", () => {
+  resetStore();
+  const runCommand = vi.fn(async () => undefined) as CommandRunner;
+  const view = render(<SettingsPage busy={null} runCommand={runCommand} />);
+  expect(screen.getByRole("button", { name: "下载 EdgeDriver" })).toBeTruthy();
+  for (const ready of [{ environment_ready: true }, { login_ready: true }]) {
+    act(() => railwatchStore.setState({ status: { ...defaultStatus, ...ready } }));
+    expect(screen.queryByRole("button", { name: "下载 EdgeDriver" })).toBeNull();
+    expect(screen.getByText("驱动已就绪")).toBeTruthy();
+  }
+  view.unmount();
 });

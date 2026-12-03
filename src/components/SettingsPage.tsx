@@ -472,6 +472,7 @@ export function SettingsPage({
             icon={Download}
             title="EdgeDriver"
             control={
+              environmentReady || loginReady ? <span className="health-ok">驱动已就绪</span> :
               <Button
                 icon={<Download size={15} />}
                 disabled={preparingEnvironment}
@@ -482,7 +483,10 @@ export function SettingsPage({
               </Button>
             }
           >
-            <p className="path-text mono">{runtime.chromedriver_path || "未安装"}</p>
+            <p className="setting-meta">{environmentReady || loginReady
+              ? "已可使用，继续登录或填写行程。"
+              : "点击「检查环境」会自动准备所需驱动。"}</p>
+            {runtime.chromedriver_path ? <p className="path-text mono">{runtime.chromedriver_path}</p> : null}
             <p className="setting-meta">Edge 版本 · {runtime.chrome_version}</p>
           </SettingRow>
           <SettingRow

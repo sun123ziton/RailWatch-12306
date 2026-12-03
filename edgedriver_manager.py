@@ -62,6 +62,11 @@ def install_driver(target_dir, major_version=None, log_callback=None, progress_c
     def report(stage, message, **extra):
         if progress_callback:
             progress_callback({"stage": stage, "message": message, **extra})
+    destination = target / ("msedgedriver.exe" if sys.platform == "win32" else "msedgedriver")
+    existing_version = driver_version(destination) if destination.is_file() else None
+    if existing_version and ".".join(existing_version.split(".")[:3]) == version:
+        report("complete", "驱动已就绪，已复用匹配的 EdgeDriver。", status="success", version=existing_version)
+        return str(destination)
     report("resolving", "正在从微软获取匹配的 Edge 驱动…")
     result = SeleniumManager().binary_paths([
         "--browser", "edge", "--browser-path", binary, "--avoid-browser-download",
@@ -73,12 +78,13 @@ def install_driver(target_dir, major_version=None, log_callback=None, progress_c
     if not installed_version or ".".join(installed_version.split(".")[:3]) != version:
         raise RuntimeError("Edge 驱动版本与浏览器不匹配，请重试环境检查。")
     report("installing", "正在安装 Edge 驱动…", version=installed_version)
-    destination = target / ("msedgedriver.exe" if sys.platform == "win32" else "msedgedriver")
     fd, temporary = tempfile.mkstemp(prefix="edge-driver-", dir=target)
     os.close(fd)
     try:
         shutil.copy2(source, temporary)
         os.replace(temporary, destination)
+    except PermissionError as exc:
+        raise RuntimeError("驱动文件正在使用或无法写入。请退出本工具打开的 Edge 窗口，重启工具后点击「检查环境」重试。") from exc
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
