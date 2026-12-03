@@ -18,6 +18,7 @@ import re
 import sys
 import os
 import json
+import ssl
 import urllib.request
 import random
 import threading
@@ -101,6 +102,47 @@ STATION_JS_URL = "https://kyfw.12306.cn/otn/resources/js/framework/station_name.
 CACHE_FILE = "station_codes_cache.json"
 STATION_SEARCH_FILE = "station_search_cache.json"
 USER_CONFIG_FILE = "user_config.json"
+BUNDLED_STATION_DIR = "railwatch_data"
+
+
+def bundled_station_dir() -> Optional[str]:
+    """Locate the read-only station snapshot shipped with a frozen runtime.
+
+    Source/dev runs have no ``sys._MEIPASS`` and keep the original behaviour
+    (disk cache, otherwise download). Only packaged builds seed a fresh cache,
+    so existing concurrency tests are unaffected.
+    """
+    meipass = getattr(sys, "_MEIPASS", None)
+    if not meipass:
+        return None
+    candidate = os.path.join(meipass, BUNDLED_STATION_DIR)
+    return candidate if os.path.isdir(candidate) else None
+
+
+def trusted_ca_bundle() -> Optional[str]:
+    """Return a CA bundle path that also works in a PyInstaller one-dir build."""
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidate = os.path.join(meipass, "certifi", "cacert.pem")
+        if os.path.isfile(candidate):
+            return candidate
+    try:
+        import certifi
+        return certifi.where()
+    except Exception:
+        return None
+
+
+def station_ssl_context() -> Optional[ssl.SSLContext]:
+    """Use a trusted CA bundle so 12306 downloads do not depend on the OS store."""
+    bundle = trusted_ca_bundle()
+    if not bundle:
+        return None
+    try:
+        return ssl.create_default_context(cafile=bundle)
+    except (OSError, ValueError, ssl.SSLError):
+        return None
+
 
 # 非定时任务前 5 轮、关闭智能限速时，未起售提示后的短重试。定时任务的起售窗口
 # 不用它，改按策略 sale_start 处理（见 TicketMonitor._sale_retry_delay）。
@@ -433,10 +475,12 @@ class BaseHandler:
 class StationCodeResolver:
     """站点编码解析器"""
     
-    def __init__(self, base_dir: str, log: Optional[Callable[[str], None]] = None):
+    def __init__(self, base_dir: str, log: Optional[Callable[[str], None]] = None,
+                 bundled_dir: Optional[str] = None):
         self.base_dir = base_dir
         self.log = log or (lambda x: None)
         self.cache_path = os.path.join(base_dir, CACHE_FILE)
+        self.bundled_dir = bundled_dir if bundled_dir is not None else bundled_station_dir()
         self._name2code: Optional[Dict[str, str]] = None
         self._search_index: Optional[Tuple[List[dict], bool]] = None
         self._load_lock = threading.RLock()
@@ -451,6 +495,9 @@ class StationCodeResolver:
         with self._load_lock:
             if self._name2code is not None:
                 return self._name2code
+
+            # 首启从安装包内置的只读快照补齐缓存，完全无需联网
+            self._seed_from_bundled()
 
             # 优先读缓存
             if os.path.exists(self.cache_path):
@@ -469,15 +516,43 @@ class StationCodeResolver:
             # 下载 station_name.js
             self._name2code = self._download_and_parse()
             return self._name2code
-    
+
+    def _seed_from_bundled(self) -> None:
+        """Copy the packaged station snapshot into a fresh data directory.
+
+        Both the code map and the pinyin/initials index ship with the installer,
+        so a learner's first launch works offline and without an OS CA store.
+        Existing caches are never overwritten; a corrupt snapshot is ignored.
+        """
+        if not self.bundled_dir:
+            return
+        for filename in (CACHE_FILE, STATION_SEARCH_FILE):
+            source = os.path.join(self.bundled_dir, filename)
+            destination = os.path.join(self.base_dir, filename)
+            if not os.path.isfile(source) or os.path.exists(destination):
+                continue
+            try:
+                with open(source, "r", encoding="utf-8") as reader:
+                    value = json.load(reader)
+                atomic_write_json(destination, value)
+                self.log(f"✅ 已载入内置站码数据：{filename}")
+            except (OSError, ValueError, TypeError) as exc:
+                self.log(f"⚠️ 内置站码数据不可用（{filename}）：{exc}")
+
     def _download_and_parse(self) -> Dict[str, str]:
         """下载并解析站点数据"""
         self.log("⬇️ 正在下载站点编码（station_name.js）...")
         
         max_retries = 3
+        request_kwargs: Dict[str, Any] = {"timeout": 20}
+        # Python's default context trusts only the OS store, which fails on some
+        # learner machines (unable to get local issuer certificate). Ship a CA.
+        context = station_ssl_context()
+        if context is not None:
+            request_kwargs["context"] = context
         for attempt in range(max_retries):
             try:
-                with urllib.request.urlopen(STATION_JS_URL, timeout=20) as response:
+                with urllib.request.urlopen(STATION_JS_URL, **request_kwargs) as response:
                     js_text = response.read().decode("utf-8", errors="ignore")
                 break
             except Exception as e:
@@ -559,7 +634,7 @@ class StationCodeResolver:
                 names = self.load()
                 records, old_cache = self._load_search_index(names)
         except Exception as exc:
-            return {"items": [], "warning": f"站码缓存不可用，请检查网络后重试；仍可手动输入完整站名。原因：{exc}"}
+            return {"items": [], "warning": f"站码数据加载失败：{exc}。请点击「更新站码数据」或重启应用重试；查询依赖站码数据，仅手动输入站名无法继续。"}
         matches = [entry for entry in records if any(needle in str(entry.get(key, "")).lower()
                    for key in ("name", "pinyin", "initials"))]
         matches.sort(key=lambda entry: (0 if entry["name"].lower() == needle else

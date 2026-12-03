@@ -737,7 +737,7 @@ class RailWatchBridge:
 
     def search_stations(self, query: str, limit: int = 12) -> dict:
         if not CORE_AVAILABLE or StationCodeResolver is None:
-            return {"items": [], "warning": "站码服务不可用，仍可手动输入完整站名。"}
+            return {"items": [], "warning": "站码服务不可用，查询依赖站码数据，请重启应用后重试。"}
         return self._get_station_resolver().search(query, limit)
 
     def station_sale_times(self, station: str, force: bool = False) -> dict:

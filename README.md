@@ -13,7 +13,7 @@
     <a href="https://github.com/sun123ziton/RailWatch-12306/stargazers"><img src="https://img.shields.io/github/stars/sun123ziton/RailWatch-12306?style=flat-square&color=f59f00" alt="GitHub stars"></a>
   </p>
   <p>
-    <a href="https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.2/RailWatch-12306-1.2.1-x64.exe"><strong>下载 Windows 64 位安装包</strong></a> ·
+    <a href="https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.3/RailWatch-12306-1.2.3-x64.exe"><strong>下载 Windows 64 位安装包</strong></a> ·
     <a href="#quick-start">三步开始</a> ·
     <a href="#screenshots">界面预览</a> ·
     <a href="#faq">常见问题</a> ·
@@ -100,7 +100,7 @@
 
 ## 下载安装
 
-**[下载 Windows 10/11 x64 安装包（v1.2.2）](https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.2/RailWatch-12306-1.2.1-x64.exe)**。双击下载的安装包，安装后从桌面「12306 智能抢票」打开。已内置运行环境，使用前请安装 Microsoft Edge。首次检查环境需要联网下载驱动。
+**[下载 Windows 10/11 x64 安装包（v1.2.3）](https://github.com/sun123ziton/RailWatch-12306/releases/download/v1.2.3/RailWatch-12306-1.2.3-x64.exe)**。双击下载的安装包，安装后从桌面「12306 智能抢票」打开。已内置运行环境和完整站码数据，首次打开无需联网下载站码；使用前请安装 Microsoft Edge，首次检查环境仍需联网准备驱动。
 
 <a id="quick-start"></a>
 
@@ -154,6 +154,12 @@
 <summary><b>EdgeDriver 从哪里下载？</b></summary>
 
 点击「检查环境」时，程序会识别 Microsoft Edge，并通过 Selenium Manager 从微软下载匹配的 EdgeDriver。驱动保存在本机应用数据目录，后续可复用；Edge 更新后会重新匹配版本。Edge 版使用独立的登录资料目录，首次运行需重新登录 12306。
+</details>
+
+<details>
+<summary><b>站名联想不出来，或提示站码数据加载失败？</b></summary>
+
+v1.2.3 起安装包已内置完整站码与站名联想数据，首次打开无需联网下载，换电脑也不会因证书问题报错。只有手动点击「更新站码数据」时才需要联网；若更新失败，内置数据仍可正常查询，联网恢复后再更新即可。
 </details>
 
 ## 参与贡献

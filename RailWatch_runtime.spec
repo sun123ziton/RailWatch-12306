@@ -36,6 +36,19 @@ if IS_MACOS:
 datas = [(os.path.join(SPECPATH, "railwatch_policies", name), "railwatch_policies")
          for name in ("query_strategies.json", "date_strategies.json", "order_policies.json",
                       "notification_channels.json", "train_codes.json", "idle_policies.json")]
+
+# Ship a read-only station snapshot: the first launch must work offline and on
+# machines whose OS CA store cannot validate kyfw.12306.cn (v1.2.3 regression).
+datas += [(os.path.join(SPECPATH, "railwatch_data", name), "railwatch_data")
+          for name in ("station_codes_cache.json", "station_search_cache.json")]
+
+# Pin a trusted CA bundle for the optional "update station codes" download.
+# trusted_ca_bundle() looks for exactly this destination in a frozen build.
+try:
+    import certifi
+    datas.append((certifi.where(), "certifi"))
+except ImportError:
+    pass
 # macOS downloads its driver into the data directory on first environment check.
 for optional_file in (
     *(("msedgedriver.exe",) if IS_WINDOWS else ()),
